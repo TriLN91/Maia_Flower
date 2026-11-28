@@ -99,12 +99,19 @@ class InventoryMovement(Base):
     """
 
     __tablename__ = "inventory_movements"
-    __table_args__ = (CheckConstraint("quantity <> 0", name="quantity_non_zero"),)
+    __table_args__ = (
+        CheckConstraint("quantity <> 0", name="quantity_non_zero"),
+        # Một dòng sổ kho thuộc tối đa một nơi dùng hoa: đơn lẻ HOẶC dự án sự kiện
+        CheckConstraint("order_id IS NULL OR event_project_id IS NULL", name="single_consumer"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     batch_id: Mapped[int] = mapped_column(ForeignKey("batches.id", ondelete="RESTRICT"), index=True)
     order_id: Mapped[int | None] = mapped_column(
         ForeignKey("orders.id", ondelete="RESTRICT"), index=True
+    )
+    event_project_id: Mapped[int | None] = mapped_column(
+        ForeignKey("event_projects.id", ondelete="RESTRICT"), index=True
     )
     type: Mapped[MovementType] = mapped_column(_str_enum(MovementType, "movement_type"))
     quantity: Mapped[int] = mapped_column(Integer)

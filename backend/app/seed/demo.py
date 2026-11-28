@@ -48,6 +48,23 @@ from app.services.maps import haversine_km
 VN = ZoneInfo("Asia/Ho_Chi_Minh")
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
+# Dữ liệu giao dịch sự kiện cũng bị xóa khi reset: chúng tham chiếu lô hàng / mẫu bó, nếu để
+# TRUNCATE … CASCADE tự xóa thì báo giá sẽ mất dòng một cách âm thầm. Danh mục, dịch vụ, gói
+# sự kiện (cấu hình) được giữ — riêng thành phần gói tham chiếu mẫu bó nên cũng bị xóa.
+EVENT_TABLES = [
+    "event_allocations",
+    "event_payments",
+    "event_staff_assignments",
+    "event_project_activities",
+    "event_projects",
+    "event_line_flowers",
+    "event_quotation_lines",
+    "event_quotation_versions",
+    "event_quotations",
+    "event_inquiry_activities",
+    "event_inquiries",
+    "event_package_items",
+]
 BUSINESS_TABLES = [
     "demand_forecasts",
     "template_discount_log",
@@ -381,11 +398,11 @@ def _vn(d: date, h: int, m: int = 0) -> datetime:
 async def _ensure_empty(session: AsyncSession, reset: bool) -> None:
     if reset:
         await session.execute(
-            text(f"TRUNCATE {', '.join(BUSINESS_TABLES)} RESTART IDENTITY CASCADE")
+            text(f"TRUNCATE {', '.join(EVENT_TABLES + BUSINESS_TABLES)} RESTART IDENTITY CASCADE")
         )
         await session.commit()
         return
-    for table in BUSINESS_TABLES:
+    for table in EVENT_TABLES + BUSINESS_TABLES:
         if await session.scalar(text(f"SELECT EXISTS (SELECT 1 FROM {table})")):  # noqa: S608
             raise SeedError(f"Table '{table}' is not empty — run with --reset to wipe demo data")
 

@@ -9,7 +9,7 @@ Website bán hoa bó cho một cửa hàng. Backend được thiết kế quanh 
 - **"Cần bán gấp" + giảm giá động:** tự giảm giá các mẫu dùng hoa sắp hết hạn, kèm rào chắn về biên lợi nhuận.
 - **Dự báo nhu cầu theo mùa lễ:** gợi ý lượng hoa cần nhập trước 14/2, 8/3, 20/10, 20/11…
 
-Tài liệu thiết kế đầy đủ: [docs/DESIGN.md](docs/DESIGN.md)
+Tài liệu thiết kế đầy đủ: [docs/DESIGN.md](docs/DESIGN.md) · Dịch vụ hoa sự kiện / B2B: [docs/EVENTS.md](docs/EVENTS.md)
 
 ## Công nghệ
 

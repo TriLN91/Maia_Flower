@@ -323,3 +323,81 @@ async def get_template_public(session: AsyncSession, slug: str) -> BouquetTempla
     if template is None:
         raise NotFoundError("Bouquet template not found")
     return template
+
+
+# =====================================================================
+# Xóa an toàn (chỉ bản ghi chưa từng được dùng; đã dùng thì ẩn bằng is_active=false)
+# =====================================================================
+def _matches(q: str | None, *values: str | None) -> bool:
+    if not q or not q.strip():
+        return True
+    needle = q.strip().lower()
+    return any(needle in (v or "").lower() for v in values)
+
+
+def filter_rows(rows, *, q: str | None, is_active: bool | None, fields: tuple[str, ...]):
+    """Lọc danh sách nhỏ (danh mục) trong bộ nhớ — giữ nguyên dạng mảng cho frontend cũ."""
+    return [
+        r
+        for r in rows
+        if (is_active is None or r.is_active == is_active)
+        and _matches(q, *(getattr(r, f) for f in fields))
+    ]
+
+
+async def _in_use(session: AsyncSession, *conditions) -> bool:
+    from sqlalchemy import exists
+
+    return bool(await session.scalar(select(exists().where(*conditions))))
+
+
+async def delete_flower_type(session: AsyncSession, flower_type_id: int) -> None:
+    from app.models import Batch, EventLineFlower
+
+    flower = await get_flower_type(session, flower_type_id)
+    if (
+        await _in_use(session, Batch.flower_type_id == flower_type_id)
+        or await _in_use(session, TemplateItem.flower_type_id == flower_type_id)
+        or await _in_use(session, EventLineFlower.flower_type_id == flower_type_id)
+    ):
+        raise ConflictError(
+            "Flower type has stock history or is used in recipes — deactivate it instead",
+            code="IN_USE",
+        )
+    await session.delete(flower)
+    await session.commit()
+
+
+async def get_supplier(session: AsyncSession, supplier_id: int) -> Supplier:
+    supplier = await session.get(Supplier, supplier_id)
+    if supplier is None:
+        raise NotFoundError("Supplier not found")
+    return supplier
+
+
+async def delete_supplier(session: AsyncSession, supplier_id: int) -> None:
+    from app.models import Batch
+
+    supplier = await get_supplier(session, supplier_id)
+    if await _in_use(session, Batch.supplier_id == supplier_id):
+        raise ConflictError("Supplier has delivered batches — deactivate it instead", code="IN_USE")
+    await session.delete(supplier)
+    await session.commit()
+
+
+async def delete_template(session: AsyncSession, template_id: int) -> None:
+    """Mẫu đã có đơn / nằm trong gói hay báo giá sự kiện thì không xóa (đơn cũ tham chiếu)."""
+    from app.models import EventPackageItem, EventQuotationLine, OrderItem
+
+    template = await get_template(session, template_id)
+    if (
+        await _in_use(session, OrderItem.template_id == template_id)
+        or await _in_use(session, EventPackageItem.template_id == template_id)
+        or await _in_use(session, EventQuotationLine.template_id == template_id)
+    ):
+        raise ConflictError(
+            "Template has orders or is used by event packages/quotations — deactivate it instead",
+            code="IN_USE",
+        )
+    await session.delete(template)
+    await session.commit()

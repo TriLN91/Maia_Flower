@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     booking_window_days: int = Field(default=7, ge=1, le=60)
     # Thời gian giữ hoa + khung giờ chờ khách thanh toán
     hold_minutes: int = Field(default=15, ge=1, le=120)
+    # Sự kiện: chỉ giữ hoa trong N ngày trước giờ bắt đầu (hoa mau hỏng, không khóa hàng sớm)
+    event_reserve_window_days: int = Field(default=7, ge=1, le=60)
+    # Báo giá sự kiện: hạn hiệu lực mặc định khi gửi (ngày)
+    event_quote_valid_days: int = Field(default=14, ge=1, le=120)
     # Báo giá ship có hiệu lực trong bấy nhiêu phút
     delivery_quote_minutes: int = Field(default=15, ge=1, le=120)
 

@@ -164,6 +164,8 @@ class RestockLine:
     est_unit_cost: int
     est_cost: int
     holidays: list[str]
+    # Cành cho dự án sự kiện sắp diễn ra trong khoảng phủ mà chưa giữ kho (nhu cầu đã biết)
+    event_qty: int = 0
 
 
 async def restock_suggestions(
@@ -196,10 +198,13 @@ async def restock_suggestions(
         ).all()
     )
 
+    from app.services.events.stock import upcoming_unreserved_demand
+
     out = []
     for fid, f in flowers.items():
         days = max(1, min(cover_days, f.vase_life_days))
         window_end = arrival + timedelta(days=days)
+        event_qty = (await upcoming_unreserved_demand(session, arrival, window_end)).get(fid, 0)
         fn = factor_fn(rules, fid)
         hist = history.get(fid, {})
         preds = [
@@ -215,7 +220,8 @@ async def restock_suggestions(
         ).all():
             useful = min(b.expected_expiry_at, window_end) - arrival
             usable += math.floor(b.quantity_available * min(1.0, useful / (window_end - arrival)))
-        qty = restock_quantity(total, usable, safety_pct)
+        # Nhu cầu sự kiện là số chắc chắn -> cộng thẳng, không nhân hệ số an toàn
+        qty = restock_quantity(total, usable - event_qty, safety_pct)
         unit = last_cost.get(fid, f.reference_cost)
         out.append(
             RestockLine(
@@ -229,6 +235,7 @@ async def restock_suggestions(
                 unit,
                 unit * qty,
                 sorted({p.holiday for p in preds if p.holiday}),
+                event_qty,
             )
         )
     return sorted(out, key=lambda r: (-r.suggested_qty, r.name))

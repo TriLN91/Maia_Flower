@@ -4,12 +4,12 @@ from typing import Annotated, Self
 
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.api.deps import CurrentOwner, CurrentStaff, SessionDep
-from app.core.errors import AppError, NotFoundError
-from app.models import DeliverySlot, DeliverySlotDay
+from app.core.errors import AppError, ConflictError, NotFoundError
+from app.models import DeliverySlot, DeliverySlotDay, Order
 from app.schemas.settings import DeliverySettings
 from app.services.shop_settings import get_delivery_settings, save_delivery_settings
 
@@ -117,6 +117,29 @@ async def update_slot(
         setattr(slot, k, v)
     await session.commit()
     return slot
+
+
+@router.delete(
+    "/delivery-slots/{slot_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["admin: delivery"]
+)
+async def delete_slot(session: SessionDep, _: CurrentOwner, slot_id: int) -> None:
+    """Chỉ xóa khung chưa từng có đơn; khung đã có đơn thì PATCH `is_active=false`."""
+    slot = await session.get(DeliverySlot, slot_id)
+    if slot is None:
+        raise NotFoundError("Delivery slot not found")
+    has_orders = await session.scalar(
+        select(
+            exists().where(
+                Order.delivery_slot_day_id == DeliverySlotDay.id,
+                DeliverySlotDay.slot_id == slot_id,
+            )
+        )
+    )
+    if has_orders:
+        raise ConflictError("Delivery slot has orders — deactivate it instead", code="IN_USE")
+    await session.execute(delete(DeliverySlotDay).where(DeliverySlotDay.slot_id == slot_id))
+    await session.delete(slot)
+    await session.commit()
 
 
 # ---------------- Ghi đè theo ngày ----------------

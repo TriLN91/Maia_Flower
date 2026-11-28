@@ -66,3 +66,12 @@ def demo_auto_restock() -> int:
     if not get_settings().demo_mode:
         return 0
     return run_in_session(lambda s: auto_restock(s, utcnow()))
+
+
+@celery_app.task(name="app.workers.tasks.expire_event_quotations")
+def expire_event_quotations() -> int:
+    """Báo giá sự kiện đã gửi mà quá hạn hiệu lực -> expired."""
+    from app.services.events.quotations import expire_overdue
+    from app.services.forecasting import local_today
+
+    return run_in_session(lambda s: expire_overdue(s, local_today(utcnow())))

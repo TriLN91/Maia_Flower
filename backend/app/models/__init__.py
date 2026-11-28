@@ -8,6 +8,32 @@ from app.models.catalog import (
     TemplatePriceHistory,
 )
 from app.models.delivery import DeliverySlot, DeliverySlotDay
+from app.models.events import (
+    ContactPreference,
+    EventAllocation,
+    EventCategory,
+    EventInquiry,
+    EventInquiryActivity,
+    EventLineFlower,
+    EventPackage,
+    EventPackageItem,
+    EventPayment,
+    EventPaymentKind,
+    EventProject,
+    EventProjectActivity,
+    EventQuotation,
+    EventQuotationLine,
+    EventQuotationVersion,
+    EventService,
+    EventStaffAssignment,
+    InquiryStatus,
+    LineKind,
+    PackageType,
+    PricingModel,
+    ProjectStatus,
+    QuotationStatus,
+    StockStatus,
+)
 from app.models.forecasting import DemandForecast, HolidayFactor
 from app.models.inventory import Batch, BatchStatus, InventoryMovement, MovementType
 from app.models.orders import (
@@ -24,6 +50,30 @@ from app.models.settings import ShopSetting
 from app.models.staff_user import StaffRole, StaffUser
 
 __all__ = [
+    "ContactPreference",
+    "EventAllocation",
+    "EventCategory",
+    "EventInquiry",
+    "EventInquiryActivity",
+    "EventLineFlower",
+    "EventPackage",
+    "EventPackageItem",
+    "EventPayment",
+    "EventPaymentKind",
+    "EventProject",
+    "EventProjectActivity",
+    "EventQuotation",
+    "EventQuotationLine",
+    "EventQuotationVersion",
+    "EventService",
+    "EventStaffAssignment",
+    "InquiryStatus",
+    "LineKind",
+    "PackageType",
+    "PricingModel",
+    "ProjectStatus",
+    "QuotationStatus",
+    "StockStatus",
     "Base",
     "Batch",
     "BatchStatus",

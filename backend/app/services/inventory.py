@@ -93,6 +93,7 @@ async def apply_movement(
     reason: str | None = None,
     actor: StaffUser | None = None,
     order_id: int | None = None,
+    event_project_id: int | None = None,
 ) -> InventoryMovement:
     """Ghi một dòng sổ kho và cập nhật tồn của lô. KHÔNG commit — caller quyết định transaction.
 
@@ -120,6 +121,7 @@ async def apply_movement(
         quantity=quantity,
         reason=reason,
         order_id=order_id,
+        event_project_id=event_project_id,
         created_by_id=actor.id if actor else None,
     )
     session.add(movement)

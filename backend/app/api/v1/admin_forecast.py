@@ -45,6 +45,7 @@ class RestockOut(BaseModel):
     est_unit_cost: int
     est_cost: int
     holidays: list[str]
+    event_qty: int = 0  # cành cho sự kiện sắp tới chưa giữ kho (đã cộng vào suggested_qty)
 
 
 class ScoreOut(BaseModel):

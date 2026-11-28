@@ -36,6 +36,10 @@ celery_app.conf.update(
             "task": "app.workers.tasks.demo_auto_restock",
             "schedule": crontab(hour=23, minute=0),  # 06:00 giờ VN (task tự bỏ qua nếu không demo)
         },
+        "expire-event-quotations": {
+            "task": "app.workers.tasks.expire_event_quotations",
+            "schedule": crontab(hour=17, minute=45),  # 00:45 giờ VN
+        },
         "mark-expired-batches": {
             "task": "app.workers.tasks.mark_expired_batches",
             "schedule": crontab(hour=17, minute=30),  # 17:30 UTC = 00:30 giờ Việt Nam

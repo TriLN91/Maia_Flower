@@ -10,6 +10,7 @@ from app.schemas.common import Page
 from app.schemas.orders import OrderAdminOut, OrderSummaryOut, TransitionIn
 from app.services import checkout, order_workflow
 from app.services.delivery_slots import shop_tz
+from app.services.events.common import ilike_any
 
 router = APIRouter(prefix="/admin/orders", tags=["admin: orders"])
 
@@ -20,6 +21,7 @@ async def list_orders(
     _: CurrentStaff,
     status: OrderStatus | None = None,
     delivery_date: Annotated[date | None, Query(description="Ngày giao (giờ VN)")] = None,
+    q: Annotated[str | None, Query(max_length=100, description="Mã đơn / tên / SĐT")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[OrderSummaryOut]:
@@ -34,6 +36,9 @@ async def list_orders(
             Order.delivery_starts_at < start + timedelta(days=1),
         ]
 
+    search = ilike_any(q, Order.code, Order.customer_name, Order.customer_phone)
+    if search is not None:
+        conditions.append(search)
     total = await session.scalar(select(func.count()).select_from(Order).where(*conditions))
     item_count = (
         select(func.coalesce(func.sum(OrderItem.quantity), 0))

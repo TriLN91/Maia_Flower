@@ -34,6 +34,8 @@ from app.models import Base, StaffRole, StaffUser  # noqa: E402
 from app.schemas.staff import StaffCreate  # noqa: E402
 from app.services.staff import create_staff  # noqa: E402
 
+pytest_plugins = ["tests.event_support"]
+
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_PASSWORD = "flower-pass-123"
 
