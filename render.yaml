@@ -81,10 +81,11 @@ services:
       - key: VITE_API_BASE_URL
         value: https://maia-flower.onrender.com
     routes:
-      # SPA: mọi đường dẫn của React Router (/mau/..., /admin/...) trả index.html
+      # "/" là trang giới thiệu tĩnh (index.html, Render phục vụ file có sẵn trước khi rewrite);
+      # mọi đường dẫn của React Router (/mau-hoa, /mau/..., /admin/...) trả app.html
       - type: rewrite
         source: /*
-        destination: /index.html
+        destination: /app.html
     headers:
       # File trong /assets có hash trong tên -> cache lâu dài
       - path: /assets/*

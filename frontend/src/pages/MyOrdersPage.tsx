@@ -21,7 +21,7 @@ export function MyOrdersPage() {
   if (saved.length === 0)
     return (
       <Empty icon={<ReceiptIcon className="size-9" />} title="Chưa có đơn nào trên máy này">
-        <Link to="/" className="mt-3 inline-flex items-center gap-1 font-semibold text-brand-700">
+        <Link to="/mau-hoa" className="mt-3 inline-flex items-center gap-1 font-semibold text-brand-700">
           Chọn một bó hoa <ArrowRightIcon className="size-4" />
         </Link>
       </Empty>

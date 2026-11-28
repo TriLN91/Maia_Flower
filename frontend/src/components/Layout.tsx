@@ -7,7 +7,8 @@ import { ServerWakeBanner } from "./ServerWakeBanner";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-2" aria-label="Maia Flower — trang chủ">
+    // Trang chủ là trang tĩnh riêng (index.html), không thuộc React Router -> link thường
+    <a href="/" className="group flex items-center gap-2" aria-label="Maia Flower — trang chủ">
       <span
         className={`flex size-9 items-center justify-center rounded-full ${light ? "bg-white/10 text-white" : "bg-brand-700 text-white"}`}
       >
@@ -23,7 +24,7 @@ export function Logo({ light }: { light?: boolean }) {
           Flower studio
         </span>
       </span>
-    </Link>
+    </a>
   );
 }
 
@@ -95,15 +96,15 @@ export function Layout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
           <Logo />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Chính">
-            <NavLink to="/" end className={navCls}>
+            <NavLink to="/mau-hoa" className={navCls}>
               Cửa hàng
             </NavLink>
-            <Link to="/#uu-dai" className={navCls({ isActive: false })}>
+            <Link to="/mau-hoa#uu-dai" className={navCls({ isActive: false })}>
               Ưu đãi hôm nay
             </Link>
-            <Link to="/#cach-dat" className={navCls({ isActive: false })}>
+            <a href="/#cach-dat" className={navCls({ isActive: false })}>
               Cách đặt hoa
-            </Link>
+            </a>
           </nav>
           <div className="flex items-center gap-1">
             <NavLink
@@ -152,10 +153,10 @@ export function Layout() {
           </div>
           <div className="space-y-2 text-sm">
             <h3 className="font-semibold text-white">Mua hoa</h3>
-            <Link to="/" className="block hover:text-white">
+            <Link to="/mau-hoa" className="block hover:text-white">
               Tất cả mẫu hoa
             </Link>
-            <Link to="/#uu-dai" className="block hover:text-white">
+            <Link to="/mau-hoa#uu-dai" className="block hover:text-white">
               Ưu đãi hoa tươi hôm nay
             </Link>
             <Link to="/don-cua-toi" className="block hover:text-white">

@@ -36,7 +36,7 @@ function NotFound() {
     <Empty icon={<LeafIcon className="size-9" />} title="Không tìm thấy trang">
       <p>Đường dẫn này không tồn tại hoặc đã thay đổi.</p>
       <Link
-        to="/"
+        to="/mau-hoa"
         className="mt-5 inline-flex min-h-12 items-center rounded-full bg-brand-700 px-6 font-semibold text-white hover:bg-brand-800"
       >
         Về cửa hàng
@@ -59,7 +59,8 @@ createRoot(document.getElementById("root")!).render(
             }
           />
           <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
+            {/* "/" là trang giới thiệu tĩnh (index.html); danh mục mẫu hoa nằm ở /mau-hoa */}
+            <Route path="mau-hoa" element={<HomePage />} />
             <Route path="mau/:slug" element={<TemplatePage />} />
             <Route path="gio-hang" element={<CartPage />} />
             <Route

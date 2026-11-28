@@ -163,7 +163,7 @@ export function CheckoutPage() {
   if (lines.length === 0 && !placeOrder.isPending)
     return (
       <Empty icon={<BagIcon className="size-9" />} title="Giỏ hàng đang trống">
-        <Link to="/" className="font-semibold text-brand-700">
+        <Link to="/mau-hoa" className="font-semibold text-brand-700">
           Chọn một bó hoa →
         </Link>
       </Empty>

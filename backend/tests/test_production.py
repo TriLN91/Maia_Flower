@@ -67,6 +67,19 @@ async def test_spa_serving(tmp_path):
         assert "nope" not in traversal.text
 
 
+async def test_spa_serving_with_separate_landing(tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<html>landing</html>", encoding="utf-8")
+    (tmp_path / "app.html").write_text("<html>app</html>", encoding="utf-8")
+
+    app = FastAPI()
+    mount_frontend(app, tmp_path)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        assert (await c.get("/")).text == "<html>landing</html>"
+        assert (await c.get("/mau-hoa")).text == "<html>app</html>"
+        assert (await c.get("/admin/kho")).text == "<html>app</html>"
+
+
 def test_separate_frontend_url_wires_cors_and_return_url():
     s = make(
         frontend_url="https://maia-web.onrender.com/", public_base_url="https://maia.onrender.com"

@@ -62,7 +62,7 @@ export function PaymentResultPage() {
             {ok ? "Theo dõi đơn hàng" : "Xem đơn / thử thanh toán lại"}
           </Link>
         ) : (
-          <Link to="/" className="font-semibold text-brand-700">
+          <Link to="/mau-hoa" className="font-semibold text-brand-700">
             Về trang chủ
           </Link>
         )}

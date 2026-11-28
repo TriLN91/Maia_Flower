@@ -56,7 +56,7 @@ export function CartPage() {
       <Empty icon={<BagIcon className="size-9" />} title="Giỏ hàng đang trống">
         <p>Chọn một bó hoa thật xinh để bắt đầu nhé.</p>
         <Link
-          to="/"
+          to="/mau-hoa"
           className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-700 px-6 font-semibold text-white"
         >
           Xem các mẫu hoa <ArrowRightIcon className="size-4" />
@@ -163,7 +163,7 @@ export function CartPage() {
                 <ShieldIcon className="size-4 text-sage-700" /> Hoa được giữ 15 phút khi bạn thanh toán
               </p>
             </div>
-            <Link to="/" className="block py-2 text-center text-sm font-semibold text-brand-700">
+            <Link to="/mau-hoa" className="block py-2 text-center text-sm font-semibold text-brand-700">
               ← Tiếp tục chọn hoa
             </Link>
           </aside>

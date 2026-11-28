@@ -55,11 +55,13 @@ _BACKEND_PREFIXES = ("api/", "mock-gateway", "docs", "redoc", "openapi.json")
 
 
 def mount_frontend(app: FastAPI, dist: Path) -> None:
-    """Phục vụ bản build Vite: /assets (tên có hash -> cache lâu) + fallback SPA về index.html
-    cho mọi đường dẫn còn lại (/, /mau/…, /admin/…)."""
+    """Phục vụ bản build Vite: /assets (tên có hash -> cache lâu), "/" là trang giới thiệu tĩnh
+    (index.html), mọi đường dẫn còn lại (/mau-hoa, /mau/…, /admin/…) fallback về app React
+    (app.html; bản build cũ chưa tách trang thì dùng luôn index.html)."""
     index = dist / "index.html"
     if not index.is_file():
         raise RuntimeError(f"FRONTEND_DIST_DIR={dist} has no index.html")
+    spa_entry = dist / "app.html" if (dist / "app.html").is_file() else index
     app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
     root = dist.resolve()
 
@@ -72,7 +74,8 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
         # chặn ../ thoát khỏi thư mục build
         if path and file.is_relative_to(root) and file.is_file():
             return FileResponse(file)
-        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+        entry = index if not path else spa_entry
+        return FileResponse(entry, headers={"Cache-Control": "no-cache"})
 
 
 app = create_app()

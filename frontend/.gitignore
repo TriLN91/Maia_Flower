@@ -2,3 +2,7 @@ node_modules
 dist
 *.local
 *.tsbuildinfo
+
+# Công cụ kiểm tra của design skill (ảnh chụp, lịch sử deal, waiver)
+.taste-skill
+shots

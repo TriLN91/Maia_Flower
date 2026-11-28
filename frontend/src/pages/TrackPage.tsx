@@ -194,7 +194,7 @@ export function TrackPage() {
         <OrderItems order={o} />
       </section>
 
-      <Link to="/" className="block py-2 text-center font-semibold text-brand-700">
+      <Link to="/mau-hoa" className="block py-2 text-center font-semibold text-brand-700">
         Tiếp tục mua hoa →
       </Link>
     </div>

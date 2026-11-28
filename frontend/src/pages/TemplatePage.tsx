@@ -56,7 +56,7 @@ export function TemplatePage() {
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <ErrorBox message={friendlyError(q.error)} />
-        <Link to="/" className="font-semibold text-brand-700">
+        <Link to="/mau-hoa" className="font-semibold text-brand-700">
           ← Về trang chủ
         </Link>
       </div>
@@ -88,7 +88,7 @@ export function TemplatePage() {
     <div className="space-y-16">
       <article className="grid gap-6 lg:grid-cols-2 lg:gap-12">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <Link to="/" className="mb-3 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-stone-500 hover:text-brand-700">
+          <Link to="/mau-hoa" className="mb-3 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-stone-500 hover:text-brand-700">
             <ChevronLeftIcon className="size-4" /> Tất cả mẫu hoa
           </Link>
           <div className="relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-[2rem] sm:ring-1 sm:ring-stone-200/70">
