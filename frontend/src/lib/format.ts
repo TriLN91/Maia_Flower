@@ -39,26 +39,15 @@ export const dayLabel = (iso: string, offset: number) => {
   return d.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" });
 };
 
+/** Nhãn + tông màu trạng thái đơn, trong bảng màu Maia (không xanh dương / tím):
+ * chờ = vàng đất, đang làm = đỏ rượu nhạt, xong = xanh xô thơm, dừng = xám ấm, cần hoàn = đỏ. */
 export const STATUS: Record<OrderStatus, { label: string; tone: string }> = {
-  pending_payment: { label: "Chờ thanh toán", tone: "bg-amber-100 text-amber-800" },
-  paid: { label: "Đã thanh toán", tone: "bg-emerald-100 text-emerald-800" },
-  preparing: { label: "Đang bó hoa", tone: "bg-sky-100 text-sky-800" },
-  delivering: { label: "Đang giao", tone: "bg-indigo-100 text-indigo-800" },
-  completed: { label: "Đã giao", tone: "bg-emerald-600 text-white" },
-  cancelled: { label: "Đã hủy", tone: "bg-stone-200 text-stone-700" },
-  expired: { label: "Hết hạn giữ hoa", tone: "bg-stone-200 text-stone-700" },
-  needs_refund: { label: "Chờ hoàn tiền", tone: "bg-rose-100 text-rose-800" },
+  pending_payment: { label: "Chờ thanh toán", tone: "bg-amber-100 text-amber-900" },
+  paid: { label: "Đã thanh toán", tone: "bg-sage-100 text-sage-800" },
+  preparing: { label: "Đang bó hoa", tone: "bg-brand-100 text-brand-800" },
+  delivering: { label: "Đang giao", tone: "bg-paper text-ink ring-1 ring-inset ring-stone-300" },
+  completed: { label: "Đã giao", tone: "bg-sage-700 text-white" },
+  cancelled: { label: "Đã hủy", tone: "bg-stone-100 text-stone-600" },
+  expired: { label: "Hết hạn giữ hoa", tone: "bg-stone-100 text-stone-600" },
+  needs_refund: { label: "Chờ hoàn tiền", tone: "bg-red-100 text-red-800" },
 };
-
-/** Màu nền "ảnh" mẫu theo tông hoa chủ đạo (chưa có ảnh thật). */
-const PALETTE: Record<string, string> = {
-  đỏ: "from-rose-500 to-red-700",
-  hồng: "from-pink-300 to-rose-400",
-  trắng: "from-stone-100 to-rose-100",
-  kem: "from-amber-50 to-orange-200",
-  vàng: "from-amber-200 to-yellow-400",
-  tím: "from-violet-300 to-purple-500",
-  xanh: "from-sky-200 to-teal-300",
-};
-export const gradientFor = (color: string | undefined) =>
-  PALETTE[color ?? ""] ?? "from-rose-200 to-pink-400";

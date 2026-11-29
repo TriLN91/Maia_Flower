@@ -5,7 +5,7 @@ import { ApiError, api } from "../api/client";
 import { AddressMap, type LatLng } from "../components/AddressMap";
 import { BouquetArt } from "../components/BouquetArt";
 import { BagIcon, GiftIcon, ShieldIcon } from "../components/icons";
-import { BottomBar, Button, Empty, ErrorBox, Loading } from "../components/ui";
+import { BottomBar, BtnArrow, Button, Empty, ErrorBox, Loading, SumRow, btnCls } from "../components/ui";
 import { cart, useCart } from "../lib/cart";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../lib/title";
@@ -17,12 +17,10 @@ const normalizePhone = (s: string) => s.replace(/[\s.\-()]/g, "");
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-      <h2 className="flex items-center gap-3 font-display text-xl font-semibold text-ink">
-        <span className="flex size-8 items-center justify-center rounded-full bg-brand-50 font-sans text-sm font-bold text-brand-700">
-          {n}
-        </span>
-        {title}
+    <section className="panel space-y-5 p-5 sm:p-6">
+      <h2 className="flex items-baseline gap-3 text-ink">
+        <span className="text-sm tabular-nums text-brand-700">{String(n).padStart(2, "0")}</span>
+        <span className="display text-2xl">{title}</span>
       </h2>
       {children}
     </section>
@@ -39,16 +37,19 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block space-y-1">
+    <label className="block space-y-1.5">
       <span className="text-sm font-medium text-stone-700">{label}</span>
       {children}
-      {error && <span className="block text-xs text-red-600">{error}</span>}
+      {error && (
+        <span className="block text-[13px] text-red-700" role="alert">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
 
-const inputCls =
-  "min-h-12 w-full rounded-xl border-0 bg-cream/60 px-3.5 ring-1 ring-stone-200 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400";
+const inputCls = "field";
 
 export function CheckoutPage() {
   useTitle("Đặt hàng");
@@ -162,9 +163,9 @@ export function CheckoutPage() {
 
   if (lines.length === 0 && !placeOrder.isPending)
     return (
-      <Empty icon={<BagIcon className="size-9" />} title="Giỏ hàng đang trống">
-        <Link to="/mau-hoa" className="font-semibold text-brand-700">
-          Chọn một bó hoa →
+      <Empty icon={<BagIcon />} title="Giỏ hàng đang trống">
+        <Link to="/mau-hoa" className={btnCls("primary", "mt-2")}>
+          Chọn một bó hoa <BtnArrow />
         </Link>
       </Empty>
     );
@@ -176,7 +177,7 @@ export function CheckoutPage() {
 
   return (
     <form
-      className="mx-auto max-w-2xl space-y-4 lg:max-w-6xl"
+      className="mx-auto max-w-2xl space-y-6 lg:max-w-6xl"
       onSubmit={(e) => {
         e.preventDefault();
         setTouched(true);
@@ -184,19 +185,19 @@ export function CheckoutPage() {
       }}
     >
       <div className="space-y-3 pb-2">
-        <ol className="flex items-center gap-2 text-xs font-medium text-stone-400" aria-label="Tiến trình">
+        <ol className="flex flex-wrap items-center gap-2 text-[13px] text-stone-400" aria-label="Tiến trình">
           <li>
-            <Link to="/gio-hang" className="hover:text-brand-700">Giỏ hàng</Link>
+            <Link to="/gio-hang" className="underline-offset-4 transition hover:text-ink hover:underline">1. Giỏ hàng</Link>
           </li>
-          <li aria-hidden>—</li>
-          <li className="text-brand-700" aria-current="step">Thông tin giao hàng</li>
-          <li aria-hidden>—</li>
-          <li>Thanh toán</li>
+          <li aria-hidden>/</li>
+          <li className="font-medium text-ink" aria-current="step">2. Giao hàng</li>
+          <li aria-hidden>/</li>
+          <li>3. Thanh toán</li>
         </ol>
-        <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Đặt hàng</h1>
+        <h1 className="display text-4xl text-ink sm:text-5xl">Đặt hàng</h1>
       </div>
 
-      <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10 lg:space-y-0">
       <div className="space-y-4">
       <Step n={1} title="Giao tới đâu?">
         <AddressMap
@@ -205,14 +206,14 @@ export function CheckoutPage() {
           onChange={setPos}
           onAddressFound={(a) => setAddress(a)}
         />
-        {show(errors.pos) && <p className="text-sm text-red-600">{errors.pos}</p>}
-        {delivery.isFetching && <p className="text-sm text-stone-500">Đang tính phí ship…</p>}
+        {show(errors.pos) && <p className="text-[13px] text-red-700" role="alert">{errors.pos}</p>}
+        {delivery.isFetching && <p className="text-sm text-muted">Đang tính phí ship…</p>}
         {delivery.error && <ErrorBox message={friendlyError(delivery.error)} />}
         {delivery.data && !delivery.isFetching && (
-          <p className="rounded-xl bg-sage-50 px-3.5 py-2.5 text-sm text-sage-800">
+          <p className="rounded-md border border-sage-100 bg-sage-50 px-3.5 py-2.5 text-sm text-sage-800">
             Cách shop ~{delivery.data.distance_km} km
             {delivery.data.provider === "haversine" && " (ước tính)"} · Phí ship{" "}
-            <b>{delivery.data.free_shipping ? "Miễn phí 🎉" : money(delivery.data.fee)}</b>
+            <b className="font-medium">{delivery.data.free_shipping ? "Miễn phí" : money(delivery.data.fee)}</b>
             {delivery.data.holiday_surcharge > 0 && " (đã gồm phụ phí ngày lễ)"}
           </p>
         )}
@@ -228,7 +229,7 @@ export function CheckoutPage() {
       </Step>
 
       <Step n={2} title="Giao lúc nào?">
-        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="radiogroup" aria-label="Ngày giao">
+        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6" role="radiogroup" aria-label="Ngày giao">
           {days.map((d) => (
             <button
               type="button"
@@ -236,7 +237,7 @@ export function CheckoutPage() {
               role="radio"
               aria-checked={date === d.iso}
               onClick={() => setDate(d.iso)}
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ring-1 transition ${date === d.iso ? "bg-ink text-white ring-ink" : "bg-white text-stone-700 ring-stone-200 hover:ring-stone-300"}`}
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm transition active:scale-[.97] ${date === d.iso ? "border-ink bg-ink text-cream" : "border-stone-300 bg-white text-stone-700 hover:border-stone-400"}`}
             >
               {d.label}
             </button>
@@ -253,9 +254,9 @@ export function CheckoutPage() {
                 aria-checked={slotId === s.slot_id}
                 disabled={!s.bookable}
                 onClick={() => setSlotId(s.slot_id)}
-                className={`min-h-14 rounded-2xl px-3.5 py-2 text-left ring-1 transition disabled:opacity-40 ${slotId === s.slot_id ? "bg-brand-700 text-white ring-brand-700" : "bg-white ring-stone-200 hover:ring-brand-300"}`}
+                className={`min-h-16 rounded-xl border px-4 py-2.5 text-left transition active:scale-[.98] disabled:cursor-not-allowed disabled:border-dashed disabled:bg-stone-50 disabled:text-stone-400 ${slotId === s.slot_id ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white hover:border-brand-400"}`}
               >
-                <span className="block font-semibold">
+                <span className="block font-medium tabular-nums">
                   {s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)}
                 </span>
                 <span className="block text-xs opacity-80">
@@ -271,7 +272,7 @@ export function CheckoutPage() {
             ))}
           </div>
         )}
-        {show(errors.slot) && <p className="text-sm text-red-600">{errors.slot}</p>}
+        {show(errors.slot) && <p className="text-[13px] text-red-700" role="alert">{errors.slot}</p>}
       </Step>
 
       <Step n={3} title="Thông tin người đặt">
@@ -289,19 +290,19 @@ export function CheckoutPage() {
           />
         </Field>
         <label
-          className={`flex cursor-pointer items-center gap-3 rounded-2xl p-3.5 ring-1 transition ${gift ? "bg-brand-50/60 ring-brand-300" : "ring-stone-200 hover:ring-stone-300"}`}
+          className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${gift ? "border-brand-300 bg-brand-50" : "border-stone-300 hover:border-stone-400"}`}
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-paper text-brand-700">
             <GiftIcon />
           </span>
           <span className="flex-1">
-            <span className="block font-semibold text-ink">Gửi tặng người khác</span>
-            <span className="block text-xs text-stone-500">Thêm người nhận và lời nhắn viết tay trên thiệp</span>
+            <span className="block font-medium text-ink">Gửi tặng người khác</span>
+            <span className="block text-[13px] text-muted">Thêm người nhận và lời nhắn viết tay trên thiệp</span>
           </span>
           <input type="checkbox" checked={gift} onChange={(e) => setGift(e.target.checked)} className="size-5 accent-brand-700" />
         </label>
         {gift && (
-          <div className="space-y-3 rounded-2xl bg-brand-50/40 p-4">
+          <div className="space-y-4 border-l-2 border-brand-200 pl-4">
             <Field label="Tên người nhận">
               <input value={recipientName} onChange={(e) => setRecipientName(e.target.value)} className={inputCls} />
             </Field>
@@ -313,7 +314,7 @@ export function CheckoutPage() {
                 value={cardMessage}
                 onChange={(e) => setCardMessage(e.target.value.slice(0, 300))}
                 rows={3}
-                className={`${inputCls} py-2`}
+                className={`${inputCls} py-2.5`}
               />
             </Field>
           </div>
@@ -325,9 +326,9 @@ export function CheckoutPage() {
 
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-24">
-        <section className="space-y-4 rounded-3xl bg-white p-5 text-sm ring-1 ring-stone-200/70">
-          <h2 className="font-display text-xl font-semibold text-ink">Đơn hàng của bạn</h2>
+      <aside className="space-y-4 lg:sticky lg:top-28">
+        <section className="panel space-y-5 p-6 text-sm">
+          <h2 className="display text-2xl text-ink">Đơn hàng của bạn</h2>
           {!t && <Loading text="Đang tính giá…" />}
           {t && (
             <>
@@ -336,9 +337,11 @@ export function CheckoutPage() {
                   const tpl = byId.get(l.template_id);
                   return (
                     <li key={l.template_id} className="flex items-center gap-3">
-                      <span className="relative w-12 shrink-0 overflow-hidden rounded-xl bg-paper">
-                        {tpl ? <BouquetArt template={tpl} /> : <span className="block aspect-[4/5]" />}
-                        <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-ink px-1 text-center text-[11px] font-bold leading-5 text-white">
+                      <span className="relative w-14 shrink-0">
+                        <span className="block overflow-hidden rounded-lg bg-paper">
+                          {tpl ? <BouquetArt template={tpl} /> : <span className="block aspect-[4/5]" />}
+                        </span>
+                        <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-ink px-1 text-center text-[11px] font-semibold leading-5 text-cream ring-2 ring-white">
                           {l.quantity}
                         </span>
                       </span>
@@ -348,33 +351,34 @@ export function CheckoutPage() {
                   );
                 })}
               </ul>
-              <dl className="space-y-2 border-t border-stone-100 pt-3">
+              <dl className="space-y-2.5 border-t border-line pt-4 text-[15px]">
                 {t.discount_total > 0 && (
-                  <div className="flex justify-between text-brand-700">
-                    <dt>Đã gồm ưu đãi hoa tươi</dt>
-                    <dd className="tabular-nums">−{money(t.discount_total)}</dd>
-                  </div>
+                  <SumRow label="Đã gồm ưu đãi hoa tươi" tone="brand">
+                    −{money(t.discount_total)}
+                  </SumRow>
                 )}
-                <div className="flex justify-between">
-                  <dt className="text-stone-500">Phí giao hàng</dt>
-                  <dd className="tabular-nums">
-                    {t.delivery_fee == null ? "Ghim địa chỉ để tính" : t.delivery_fee === 0 ? "Miễn phí" : money(t.delivery_fee)}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-t border-stone-100 pt-3 text-base font-bold">
-                  <dt>Tổng thanh toán</dt>
-                  <dd className="tabular-nums">{t.delivery_fee != null ? money(t.total) : "—"}</dd>
-                </div>
+                <SumRow label="Phí giao hàng">
+                  {t.delivery_fee == null ? (
+                    <span className="text-muted">Ghim địa chỉ để tính</span>
+                  ) : t.delivery_fee === 0 ? (
+                    "Miễn phí"
+                  ) : (
+                    money(t.delivery_fee)
+                  )}
+                </SumRow>
+                <SumRow label="Tổng thanh toán" strong>
+                  {t.delivery_fee != null ? money(t.total) : "—"}
+                </SumRow>
               </dl>
             </>
           )}
           <Button type="submit" className="hidden w-full lg:flex" loading={placeOrder.isPending} disabled={touched && !valid}>
-            Đặt & thanh toán
+            Đặt & thanh toán <BtnArrow />
           </Button>
         </section>
 
         {placeOrder.error && <ErrorBox message={friendlyError(placeOrder.error)} />}
-        <p className="flex items-start justify-center gap-2 text-center text-xs text-stone-500">
+        <p className="flex items-start justify-center gap-2 text-center text-[13px] text-muted">
           <ShieldIcon className="size-4 text-sage-700" />
           Sau khi đặt, shop giữ hoa và khung giờ cho bạn trong {shop.data.hold_minutes} phút để thanh toán.
         </p>
@@ -383,8 +387,8 @@ export function CheckoutPage() {
 
       <BottomBar desktopHidden>
         <div className="flex-1">
-          <p className="text-xs text-stone-500">Tổng thanh toán</p>
-          <p className="text-lg font-bold tabular-nums">
+          <p className="text-xs text-muted">Tổng thanh toán</p>
+          <p className="text-lg font-medium tabular-nums">
             {t && t.delivery_fee != null ? money(t.total) : "—"}
           </p>
         </div>

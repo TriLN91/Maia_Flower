@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense, lazy, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router";
 import { ApiError } from "./api/client";
 import { LeafIcon } from "./components/icons";
 import { Layout } from "./components/Layout";
-import { Empty, Loading } from "./components/ui";
+import { BtnArrow, Empty, Loading, btnCls } from "./components/ui";
 import "./index.css";
 import { CartPage } from "./pages/CartPage";
 import { HomePage } from "./pages/HomePage";
@@ -20,6 +20,15 @@ const CheckoutPage = lazy(() =>
   import("./pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage })),
 );
 
+// Trang dịch vụ sự kiện / B2B: tải riêng, không làm nặng trang mua bó hoa lẻ
+const EventsLandingPage = lazy(() => import("./pages/events/EventsLandingPage").then((m) => ({ default: m.EventsLandingPage })));
+const InquiryPage = lazy(() => import("./pages/events/InquiryPage").then((m) => ({ default: m.InquiryPage })));
+const EventServicePage = lazy(() => import("./pages/events/EventDetailPages").then((m) => ({ default: m.EventServicePage })));
+const EventPackagePage = lazy(() => import("./pages/events/EventDetailPages").then((m) => ({ default: m.EventPackagePage })));
+const InquiryTrackPage = lazy(() => import("./pages/events/TokenPages").then((m) => ({ default: m.InquiryTrackPage })));
+const QuotationPublicPage = lazy(() => import("./pages/events/TokenPages").then((m) => ({ default: m.QuotationPublicPage })));
+const lazyEl = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -33,14 +42,16 @@ const queryClient = new QueryClient({
 
 function NotFound() {
   return (
-    <Empty icon={<LeafIcon className="size-9" />} title="Không tìm thấy trang">
+    <Empty icon={<LeafIcon />} title="Không tìm thấy trang">
       <p>Đường dẫn này không tồn tại hoặc đã thay đổi.</p>
-      <Link
-        to="/mau-hoa"
-        className="mt-5 inline-flex min-h-12 items-center rounded-full bg-brand-700 px-6 font-semibold text-white hover:bg-brand-800"
-      >
-        Về cửa hàng
-      </Link>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <Link to="/mau-hoa" className={btnCls("primary")}>
+          Xem các mẫu hoa <BtnArrow />
+        </Link>
+        <a href="/" className={btnCls("secondary")}>
+          Về trang chủ
+        </a>
+      </div>
     </Empty>
   );
 }
@@ -74,6 +85,12 @@ createRoot(document.getElementById("root")!).render(
             <Route path="payment-result" element={<PaymentResultPage />} />
             <Route path="don/:token" element={<TrackPage />} />
             <Route path="don-cua-toi" element={<MyOrdersPage />} />
+            <Route path="dich-vu-su-kien" element={lazyEl(<EventsLandingPage />)} />
+            <Route path="dich-vu-su-kien/tu-van" element={lazyEl(<InquiryPage />)} />
+            <Route path="dich-vu-su-kien/dich-vu/:slug" element={lazyEl(<EventServicePage />)} />
+            <Route path="dich-vu-su-kien/goi/:slug" element={lazyEl(<EventPackagePage />)} />
+            <Route path="yeu-cau/:token" element={lazyEl(<InquiryTrackPage />)} />
+            <Route path="bao-gia/:token" element={lazyEl(<QuotationPublicPage />)} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

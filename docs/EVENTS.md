@@ -184,3 +184,32 @@ Các danh sách cũ vẫn trả về **mảng** như trước, nên frontend hi�
 4. **Thuế:** VAT là phần trăm do chủ shop nhập, từ 0 đến 20%.
 5. **Trường bắt buộc khi khách gửi yêu cầu:** chỉ tên và SĐT. Email và ảnh tham khảo là tùy chọn; ảnh nhận dưới dạng link.
 6. **Thợ (`staff`):** không xem yêu cầu và báo giá (dữ liệu khách hàng, ngân sách, giá).
+
+## 10. Frontend
+
+Module dùng lại client API, phiên đăng nhập, layout và các thành phần sẵn có (không có client hay layout riêng).
+
+| Trang | Đường dẫn | Ai dùng |
+|---|---|---|
+| Giới thiệu dịch vụ, lọc theo nhóm, gói | `/dich-vu-su-kien` | Khách |
+| Chi tiết dịch vụ / gói | `/dich-vu-su-kien/dich-vu/:slug`, `/dich-vu-su-kien/goi/:slug` | Khách |
+| Gửi yêu cầu (câu hỏi đổi theo loại sự kiện) | `/dich-vu-su-kien/tu-van` | Khách |
+| Theo dõi yêu cầu | `/yeu-cau/:token` | Khách |
+| Xem / chấp nhận / từ chối báo giá | `/bao-gia/:token` | Khách |
+| Tổng quan sự kiện | `/admin/su-kien` | Chủ shop, thợ (thợ chỉ thấy số liệu dự án) |
+| Yêu cầu, báo giá | `/admin/su-kien/yeu-cau[/:id]`, `/admin/su-kien/bao-gia[/:id]` | Chủ shop |
+| Dự án (vận hành, hoa, nhân viên, thanh toán, lịch sử) | `/admin/su-kien/du-an[/:id]` | Chủ shop; thợ thấy bản vận hành |
+| Lịch tháng | `/admin/su-kien/lich` | Chủ shop, thợ |
+| Catalog dịch vụ + nhóm, gói | `/admin/su-kien/dich-vu`, `/admin/su-kien/goi[/:id]` | Chủ shop sửa; thợ chỉ xem |
+
+Mã nguồn: `frontend/src/api/events.ts`, `frontend/src/admin/eventsApi.ts`, `frontend/src/admin/pages/events/`, `frontend/src/pages/events/`, `frontend/src/components/QuotationDocument.tsx`.
+
+Giới hạn hiện tại (do backend chưa có):
+
+- **Không có API tổng hợp tiền** (doanh thu sự kiện, tổng cọc đã thu, tổng còn phải thu). Trang tổng quan chỉ hiện các con số đếm được từ `total` của danh sách, không tự cộng tiền ở frontend.
+- **Không có API lịch rảnh của nhân viên.** Trùng lịch chỉ biết khi phân công (`409 STAFF_CONFLICT`). Lịch hiện các dự án theo ngày sự kiện; phân công của từng ngày lấy từ chi tiết dự án.
+- **Thợ không xem được danh sách nhân viên** (`/staff` chỉ cho chủ shop), nên ở bản vận hành phân công hiện "Nhân viên #id".
+- **Không có upload ảnh:** ảnh dịch vụ, gói, ảnh tham khảo của khách đều nhập bằng link `http(s)`.
+- **Câu hỏi riêng theo loại sự kiện** không có trường riêng ở backend (khu vực trang trí, phong cách, tần suất thay hoa, hoa cầm tay cô dâu…) được ghi vào ô "Yêu cầu" kèm nhãn.
+- **Danh sách báo giá không trả `project_id`,** nên chưa lọc được "đã chấp nhận nhưng chưa thành dự án".
+- Chủ shop **không nên tự mở link báo giá của khách:** lần mở đầu tiên được backend tính là "khách đã xem".

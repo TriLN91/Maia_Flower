@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { api } from "../api/client";
 import { CheckIcon, ClockIcon, PinIcon } from "../components/icons";
 import { OrderItems } from "../components/OrderItems";
-import { ErrorBox, Loading } from "../components/ui";
+import { BtnArrow, ErrorBox, Loading, btnCls } from "../components/ui";
 import { friendlyError } from "../lib/errors";
 import { timeRange } from "../lib/format";
 import { tokenForCode } from "../lib/orders";
@@ -39,54 +39,53 @@ export function PaymentResultPage() {
   const ok = r.order_status === "paid";
 
   return (
-    <div className="mx-auto max-w-md space-y-5 py-10 text-center">
+    <div className="mx-auto max-w-lg space-y-6 py-6 text-center sm:py-10">
       <div
-        className={`mx-auto flex size-20 items-center justify-center rounded-full ${ok ? "bg-sage-50 text-sage-700" : r.gateway_success ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600"}`}
+        className={`mx-auto flex size-16 items-center justify-center rounded-2xl ${ok ? "bg-sage-100 text-sage-700" : r.gateway_success ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}
       >
-        {ok ? <CheckIcon className="size-10" /> : r.gateway_success ? <ClockIcon className="size-10" /> : <span className="text-3xl font-bold">!</span>}
+        {ok ? <CheckIcon className="size-8" /> : r.gateway_success ? <ClockIcon className="size-8" /> : <span className="text-2xl font-medium">!</span>}
       </div>
-      <h1 className="font-display text-3xl font-semibold text-ink">
-        {ok ? "Cảm ơn bạn đã đặt hoa!" : r.gateway_success ? "Đang xác nhận…" : "Chưa thanh toán được"}
-      </h1>
-      <p className="text-stone-600">{r.message}</p>
-      {ok && <p className="text-sm text-stone-500">Thợ Maia sẽ bắt đầu bó hoa cho bạn ngay.</p>}
-      <p className="inline-block rounded-full bg-white px-4 py-1.5 text-sm text-stone-600 ring-1 ring-stone-200">
-        Mã đơn <b className="text-ink">{r.order_code}</b>
+      <div className="space-y-3">
+        <h1 className="display text-4xl text-ink sm:text-5xl">
+          {ok ? "Cảm ơn bạn đã đặt hoa" : r.gateway_success ? "Đang xác nhận thanh toán" : "Chưa thanh toán được"}
+        </h1>
+        <p className="text-stone-600">{r.message}</p>
+        {ok && <p className="text-muted">Thợ Maia sẽ bắt đầu bó hoa cho bạn trước giờ giao.</p>}
+      </div>
+      <p className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2 text-sm text-muted">
+        Mã đơn <b className="font-medium tabular-nums text-ink">{r.order_code}</b>
       </p>
       <div>
         {token ? (
-          <Link
-            to={`/don/${token}`}
-            className="inline-flex min-h-12 items-center rounded-full bg-brand-700 px-6 font-semibold text-white hover:bg-brand-800"
-          >
-            {ok ? "Theo dõi đơn hàng" : "Xem đơn / thử thanh toán lại"}
+          <Link to={`/don/${token}`} className={btnCls("primary")}>
+            {ok ? "Theo dõi đơn hàng" : "Xem đơn hoặc thanh toán lại"} <BtnArrow />
           </Link>
         ) : (
-          <Link to="/mau-hoa" className="font-semibold text-brand-700">
-            Về trang chủ
+          <Link to="/mau-hoa" className={btnCls("secondary")}>
+            Về danh sách mẫu hoa
           </Link>
         )}
       </div>
 
       {order.data && (
-        <section className="space-y-4 rounded-3xl bg-white p-5 text-left ring-1 ring-stone-200/70">
+        <section className="panel space-y-4 p-6 text-left">
           <div className="space-y-2 text-sm">
             <p className="flex gap-3">
               <ClockIcon className="text-sage-700" />
               <span>
-                <span className="block text-xs text-stone-500">Giao lúc</span>
-                <b className="text-ink">{timeRange(order.data.delivery_starts_at, order.data.delivery_ends_at)}</b>
+                <span className="block text-[13px] text-muted">Giao lúc</span>
+                <b className="font-medium text-ink">{timeRange(order.data.delivery_starts_at, order.data.delivery_ends_at)}</b>
               </span>
             </p>
             <p className="flex gap-3">
               <PinIcon className="text-sage-700" />
               <span>
-                <span className="block text-xs text-stone-500">Giao tới</span>
+                <span className="block text-[13px] text-muted">Giao tới</span>
                 {order.data.delivery_address}
               </span>
             </p>
           </div>
-          <div className="border-t border-stone-100 pt-4">
+          <div className="border-t border-line pt-4">
             <OrderItems order={order.data} />
           </div>
         </section>

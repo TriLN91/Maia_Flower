@@ -83,7 +83,7 @@ export function AddressMap({
           }}
         />
       )}
-      <div className="overflow-hidden rounded-2xl ring-1 ring-stone-200">
+      <div className="overflow-hidden rounded-xl border border-stone-300">
         <MapContainer
           center={[shop.shop_lat, shop.shop_lng]}
           zoom={13}
@@ -118,13 +118,13 @@ export function AddressMap({
         </MapContainer>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="text-stone-500">
+        <span className="text-muted">
           {value ? "Kéo ghim đỏ để chỉnh vị trí. Chấm xanh là cửa hàng." : "Chạm vào bản đồ để ghim nơi nhận hoa."}
         </span>
         <button
           type="button"
           onClick={useMyLocation}
-          className="min-h-11 rounded-xl px-3 font-semibold text-brand-700 hover:bg-brand-50"
+          className="min-h-11 rounded-md px-3 font-medium text-brand-700 transition hover:bg-brand-50"
         >
           {locating ? "Đang định vị…" : "Dùng vị trí của tôi"}
         </button>
@@ -160,11 +160,11 @@ function AddressSearch({ onPick }: { onPick: (p: LatLng, address: string) => voi
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="Tìm địa chỉ (vd. 12 Nguyễn Huệ)"
-        className="min-h-12 w-full rounded-xl border-0 bg-cream/60 px-3.5 ring-1 ring-stone-200 focus:ring-2 focus:ring-brand-400"
+        className="field"
         aria-label="Tìm địa chỉ"
       />
       {list.length > 0 && (
-        <ul className="absolute z-[1100] mt-1 w-full overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-stone-200">
+        <ul className="absolute z-[1100] mt-1 w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_16px_40px_-16px_rgba(43,35,38,.35)]">
           {list.map((s) => (
             <li key={s.place_id}>
               <button
@@ -178,7 +178,7 @@ function AddressSearch({ onPick }: { onPick: (p: LatLng, address: string) => voi
                 }}
               >
                 <span className="block font-medium">{s.main_text}</span>
-                <span className="block text-xs text-stone-500">{s.secondary_text}</span>
+                <span className="block text-xs text-muted">{s.secondary_text}</span>
               </button>
             </li>
           ))}
