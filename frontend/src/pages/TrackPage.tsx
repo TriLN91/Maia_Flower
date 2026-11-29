@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api/client";
 import type { OrderStatus } from "../api/types";
 import { CheckIcon, ClockIcon, GiftIcon, PinIcon, UserIcon } from "../components/icons";
 import { OrderItems } from "../components/OrderItems";
-import { Button, ErrorBox, Loading } from "../components/ui";
+import { BtnArrow, Button, ErrorBox, Loading, btnCls } from "../components/ui";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../lib/title";
 import { STATUS, dateTime, money, timeRange } from "../lib/format";
@@ -31,7 +31,7 @@ function CopyLink() {
           /* trình duyệt chặn clipboard: bỏ qua */
         }
       }}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-stone-700 ring-1 ring-stone-200 hover:ring-stone-300"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-4 text-sm text-stone-700 transition hover:border-stone-400 hover:text-ink active:scale-[.98]"
     >
       {copied ? <CheckIcon className="size-4 text-sage-700" /> : null}
       {copied ? "Đã sao chép link" : "Sao chép link theo dõi"}
@@ -57,7 +57,7 @@ function Countdown({ until, onDone }: { until: string; onDone: () => void }) {
   }, [until, onDone]);
   const s = Math.max(0, Math.floor(left / 1000));
   return (
-    <span className="font-display text-4xl font-semibold tabular-nums text-ink">
+    <span className="display block text-6xl tabular-nums text-ink">
       {String(Math.floor(s / 60)).padStart(2, "0")}:{String(s % 60).padStart(2, "0")}
     </span>
   );
@@ -80,7 +80,7 @@ export function TrackPage() {
   if (order.isPending) return <Loading />;
   if (order.error)
     return (
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl py-10">
         <ErrorBox message={friendlyError(order.error)} onRetry={() => order.refetch()} />
       </div>
     );
@@ -91,29 +91,40 @@ export function TrackPage() {
   const at = (s: OrderStatus) => o.timeline.find((t) => t.to_status === s)?.created_at;
   const current = FLOW.reduce((acc, s, i) => (reached.has(s) ? i : acc), -1);
 
+  const info = (icon: ReactNode, label: string, children: ReactNode) => (
+    <div className="flex gap-3 py-4">
+      <span className="mt-0.5 text-sage-700">{icon}</span>
+      <div className="min-w-0">
+        <p className="text-[13px] text-muted">{label}</p>
+        <div className="text-ink">{children}</div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-sage-700">Đơn hàng</p>
-          <h1 className="font-display text-3xl font-semibold text-ink">{o.code}</h1>
-          <p className="text-sm text-stone-500">Đặt lúc {dateTime(o.created_at)}</p>
+    <div className="mx-auto max-w-2xl space-y-8">
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-2">
+            <p className="eyebrow">Đơn hàng · đặt lúc {dateTime(o.created_at)}</p>
+            <h1 className="display text-4xl tabular-nums text-ink sm:text-5xl">{o.code}</h1>
+          </div>
+          <span className={`rounded-md px-3 py-1.5 text-sm font-medium ${status.tone}`}>{status.label}</span>
         </div>
-        <span className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${status.tone}`}>{status.label}</span>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {MESSAGE[o.status] ? <p className="text-sm text-stone-600">{MESSAGE[o.status]}</p> : <span />}
-        <CopyLink />
-      </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {MESSAGE[o.status] ? <p className="text-stone-600">{MESSAGE[o.status]}</p> : <span />}
+          <CopyLink />
+        </div>
+      </header>
 
       {o.status === "pending_payment" && o.hold_expires_at && (
-        <section className="space-y-3 rounded-3xl bg-paper p-6 text-center ring-1 ring-stone-200/70">
+        <section className="space-y-4 rounded-3xl bg-paper p-6 text-center sm:p-8">
           <p className="flex items-center justify-center gap-2 text-sm text-stone-600">
-            <ClockIcon className="text-brand-600" /> Shop đang giữ hoa và khung giờ cho bạn trong
+            <ClockIcon className="text-brand-700" /> Shop đang giữ hoa và khung giờ cho bạn trong
           </p>
           <Countdown until={o.hold_expires_at} onDone={() => order.refetch()} />
           <Button className="w-full" loading={pay.isPending} onClick={() => pay.mutate()}>
-            Thanh toán {money(o.total)}
+            Thanh toán {money(o.total)} <BtnArrow />
           </Button>
           {pay.error && <ErrorBox message={friendlyError(pay.error)} />}
         </section>
@@ -126,27 +137,27 @@ export function TrackPage() {
       )}
 
       {current >= 0 && (
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+        <section aria-label="Tiến trình đơn" className="panel p-5 sm:p-6">
           <ol className="grid grid-cols-4 gap-1">
             {FLOW.map((s, i) => {
               const done = i <= current;
               return (
-                <li key={s} className="relative flex flex-col items-center gap-2 text-center">
+                <li key={s} className="relative flex flex-col items-center gap-2 text-center" aria-current={i === current ? "step" : undefined}>
                   {i > 0 && (
                     <span
-                      className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${i <= current ? "bg-sage-500" : "bg-stone-200"}`}
+                      className={`absolute right-1/2 top-4 h-px w-full -translate-y-1/2 ${i <= current ? "bg-sage-500" : "bg-stone-200"}`}
                       aria-hidden
                     />
                   )}
                   <span
-                    className={`relative flex size-8 items-center justify-center rounded-full text-sm ${done ? "bg-sage-500 text-white" : "bg-stone-100 text-stone-400"} ${i === current && s !== "completed" ? "ring-4 ring-sage-100" : ""}`}
+                    className={`relative flex size-8 items-center justify-center rounded-full text-sm tabular-nums ${done ? "bg-sage-700 text-white" : "border border-stone-300 bg-white text-stone-400"} ${i === current && s !== "completed" ? "ring-4 ring-sage-100" : ""}`}
                   >
                     {done ? <CheckIcon className="size-4" /> : i + 1}
                   </span>
-                  <span className={`text-xs leading-tight ${done ? "font-semibold text-ink" : "text-stone-400"}`}>
+                  <span className={`text-[13px] leading-tight ${done ? "font-medium text-ink" : "text-stone-400"}`}>
                     {STATUS[s].label}
                   </span>
-                  {at(s) && <span className="text-[11px] text-stone-400">{dateTime(at(s)!)}</span>}
+                  {at(s) && <span className="text-[11px] tabular-nums text-muted">{dateTime(at(s)!)}</span>}
                 </li>
               );
             })}
@@ -154,48 +165,28 @@ export function TrackPage() {
         </section>
       )}
 
-      <section className="space-y-3 rounded-3xl bg-white p-5 text-sm ring-1 ring-stone-200/70">
-        <p className="flex gap-3">
-          <ClockIcon className="text-sage-700" />
-          <span>
-            <span className="block text-xs text-stone-500">Giao lúc</span>
-            <b className="text-ink">{timeRange(o.delivery_starts_at, o.delivery_ends_at)}</b>
-          </span>
-        </p>
-        <p className="flex gap-3">
-          <PinIcon className="text-sage-700" />
-          <span>
-            <span className="block text-xs text-stone-500">Giao tới</span>
-            {o.delivery_address}
-          </span>
-        </p>
-        <p className="flex gap-3">
-          <UserIcon className="text-sage-700" />
-          <span>
-            <span className="block text-xs text-stone-500">Người đặt</span>
+      <section className="divide-y divide-line border-y border-line">
+        {info(<ClockIcon />, "Giao lúc", <b className="font-medium">{timeRange(o.delivery_starts_at, o.delivery_ends_at)}</b>)}
+        {info(<PinIcon />, "Giao tới", o.delivery_address)}
+        {info(
+          <UserIcon />,
+          o.recipient_name ? "Người đặt · người nhận" : "Người đặt",
+          <>
             {o.customer_name} · {o.customer_phone_masked}
-            {o.recipient_name && (
-              <>
-                <span className="mt-1 block text-xs text-stone-500">Người nhận</span>
-                {o.recipient_name}
-              </>
-            )}
-          </span>
-        </p>
-        {o.card_message && (
-          <p className="flex gap-3 rounded-2xl bg-brand-50 p-3">
-            <GiftIcon className="text-brand-600" />
-            <span className="font-display italic text-brand-900">“{o.card_message}”</span>
-          </p>
+            {o.recipient_name && <span className="block">Gửi tới {o.recipient_name}</span>}
+          </>,
         )}
+        {o.card_message &&
+          info(<GiftIcon />, "Lời nhắn trên thiệp", <p className="text-lg italic leading-relaxed text-brand-900">“{o.card_message}”</p>)}
       </section>
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
+      <section className="space-y-4">
+        <h2 className="display text-2xl text-ink">Bó hoa trong đơn</h2>
         <OrderItems order={o} />
       </section>
 
-      <Link to="/mau-hoa" className="block py-2 text-center font-semibold text-brand-700">
-        Tiếp tục mua hoa →
+      <Link to="/mau-hoa" className={btnCls("secondary", "w-full")}>
+        Tiếp tục mua hoa
       </Link>
     </div>
   );

@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router";
 import { api } from "../api/client";
 import type { Template } from "../api/types";
 import { BouquetArt } from "../components/BouquetArt";
-import { ArrowRightIcon, BagIcon, ShieldIcon, TrashIcon, TruckIcon } from "../components/icons";
-import { BottomBar, Button, Empty, ErrorBox, Loading, Stepper } from "../components/ui";
+import { BagIcon, ShieldIcon, TrashIcon, TruckIcon } from "../components/icons";
+import { BottomBar, BtnArrow, Button, Empty, ErrorBox, Loading, PageHeader, Stepper, SumRow, btnCls } from "../components/ui";
 import { cart, useCart } from "../lib/cart";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../lib/title";
@@ -18,16 +18,16 @@ function FreeShipProgress({ subtotal }: { subtotal: number }) {
   const left = Math.max(0, min - subtotal);
   const pct = Math.min(100, (subtotal / min) * 100);
   return (
-    <div className="rounded-2xl bg-sage-50 p-4 text-sm text-sage-800 ring-1 ring-sage-100">
+    <div className="rounded-2xl border border-sage-100 bg-sage-50 p-4 text-sm text-sage-800">
       <p className="flex items-center gap-2">
         <TruckIcon className="text-sage-700" />
         {left > 0 ? (
           <span>
-            Mua thêm <b>{money(left)}</b> để được miễn phí giao hàng (trong {shop.data!.free_ship_max_km} km)
+            Mua thêm <b className="font-medium">{money(left)}</b> để được miễn phí giao hàng (trong {shop.data!.free_ship_max_km} km)
           </span>
         ) : (
           <span>
-            <b>Đơn của bạn được miễn phí giao hàng</b> (trong {shop.data!.free_ship_max_km} km)
+            <b className="font-medium">Đơn của bạn được miễn phí giao hàng</b> (trong {shop.data!.free_ship_max_km} km)
           </span>
         )}
       </p>
@@ -53,13 +53,10 @@ export function CartPage() {
 
   if (lines.length === 0)
     return (
-      <Empty icon={<BagIcon className="size-9" />} title="Giỏ hàng đang trống">
-        <p>Chọn một bó hoa thật xinh để bắt đầu nhé.</p>
-        <Link
-          to="/mau-hoa"
-          className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-700 px-6 font-semibold text-white"
-        >
-          Xem các mẫu hoa <ArrowRightIcon className="size-4" />
+      <Empty icon={<BagIcon />} title="Giỏ hàng đang trống">
+        <p>Chọn một mẫu bó, thợ Maia bó và giao theo khung giờ bạn chọn.</p>
+        <Link to="/mau-hoa" className={btnCls("primary", "mt-6")}>
+          Xem các mẫu hoa <BtnArrow />
         </Link>
       </Empty>
     );
@@ -75,44 +72,43 @@ export function CartPage() {
         <span className="sm:hidden">Đặt hàng</span>
         <span className="hidden sm:inline">Tiến hành đặt hàng</span>
       </span>
-      <ArrowRightIcon className="size-4" />
+      <BtnArrow />
     </Button>
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Giỏ hàng</h1>
-        <p className="mt-1 text-sm text-stone-500">{lines.reduce((n, l) => n + l.quantity, 0)} bó hoa</p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title="Giỏ hàng">
+        <p>{lines.reduce((n, l) => n + l.quantity, 0)} bó hoa · phí giao tính ở bước sau theo nơi nhận</p>
+      </PageHeader>
       {quote.isPending && <Loading text="Đang tính giá…" />}
       {quote.error && <ErrorBox message={friendlyError(quote.error)} onRetry={() => quote.refetch()} />}
 
       {q && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <ul className="space-y-3">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-12">
+          <ul className="divide-y divide-line border-y border-line">
             {q.lines.map((l) => {
               const t = byId.get(l.template_id);
               return (
-                <li key={l.template_id} className="flex gap-4 rounded-3xl bg-white p-3 ring-1 ring-stone-200/70 sm:p-4">
-                  <Link to={t ? `/mau/${t.slug}` : "#"} className="w-24 shrink-0 overflow-hidden rounded-2xl bg-paper sm:w-28">
+                <li key={l.template_id} className="flex gap-4 py-5 sm:gap-6">
+                  <Link to={t ? `/mau/${t.slug}` : "#"} className="w-24 shrink-0 overflow-hidden rounded-2xl bg-paper transition hover:opacity-90 sm:w-32">
                     {t ? <BouquetArt template={t} /> : <div className="aspect-[4/5]" />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-display text-lg font-semibold leading-snug text-ink">{l.name}</p>
-                        <p className="text-sm text-stone-500">
+                        <p className="text-lg font-medium leading-snug tracking-tight text-ink">{l.name}</p>
+                        <p className="mt-0.5 text-sm text-muted">
                           {money(l.unit_price)} / bó
                           {l.discount_pct > 0 && (
-                            <span className="ml-1.5 rounded-full bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700">
+                            <span className="ml-2 rounded-md bg-brand-50 px-1.5 py-0.5 text-xs font-medium text-brand-700">
                               −{l.discount_pct}%
                             </span>
                           )}
                         </p>
                       </div>
                       <button
-                        className="-mr-1 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-red-50 hover:text-red-600"
+                        className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-md text-stone-400 transition hover:bg-red-50 hover:text-red-700"
                         onClick={() => cart.set(l.template_id, 0)}
                         aria-label={`Xóa ${l.name} khỏi giỏ`}
                       >
@@ -120,13 +116,13 @@ export function CartPage() {
                       </button>
                     </div>
                     {!l.available && (
-                      <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                      <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
                         Hiện không đủ hoa tươi cho số lượng này, bạn thử giảm số bó nhé.
                       </p>
                     )}
                     <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                       <Stepper value={l.quantity} onChange={(v) => cart.set(l.template_id, v)} label={`Số lượng ${l.name}`} />
-                      <p className="font-bold tabular-nums text-ink">{money(l.line_total)}</p>
+                      <p className="font-medium tabular-nums text-ink">{money(l.line_total)}</p>
                     </div>
                   </div>
                 </li>
@@ -134,44 +130,38 @@ export function CartPage() {
             })}
           </ul>
 
-          <aside className="space-y-3 lg:sticky lg:top-24">
+          <aside className="space-y-4 lg:sticky lg:top-28">
             <FreeShipProgress subtotal={q.total} />
-            <div className="space-y-4 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70">
-              <h2 className="font-display text-xl font-semibold text-ink">Tóm tắt đơn</h2>
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-stone-500">Tạm tính</dt>
-                  <dd className="tabular-nums">{money(q.subtotal)}</dd>
-                </div>
+            <div className="panel space-y-5 p-6">
+              <h2 className="display text-2xl text-ink">Tóm tắt đơn</h2>
+              <dl className="space-y-2.5 text-[15px]">
+                <SumRow label="Tạm tính">{money(q.subtotal)}</SumRow>
                 {q.discount_total > 0 && (
-                  <div className="flex justify-between text-brand-700">
-                    <dt>Ưu đãi hoa tươi</dt>
-                    <dd className="tabular-nums">−{money(q.discount_total)}</dd>
-                  </div>
+                  <SumRow label="Ưu đãi hoa tươi" tone="brand">
+                    −{money(q.discount_total)}
+                  </SumRow>
                 )}
-                <div className="flex justify-between">
-                  <dt className="text-stone-500">Phí giao hàng</dt>
-                  <dd className="text-stone-500">Tính ở bước sau</dd>
-                </div>
-                <div className="flex justify-between border-t border-stone-100 pt-3 text-base font-bold">
-                  <dt>Tổng</dt>
-                  <dd className="tabular-nums">{money(q.total)}</dd>
-                </div>
+                <SumRow label="Phí giao hàng">
+                  <span className="text-muted">Tính ở bước sau</span>
+                </SumRow>
+                <SumRow label="Tổng" strong>
+                  {money(q.total)}
+                </SumRow>
               </dl>
               <div className="hidden lg:block">{checkout}</div>
-              <p className="flex items-center gap-2 text-xs text-stone-500">
+              <p className="flex items-center gap-2 text-[13px] text-muted">
                 <ShieldIcon className="size-4 text-sage-700" /> Hoa được giữ 15 phút khi bạn thanh toán
               </p>
             </div>
-            <Link to="/mau-hoa" className="block py-2 text-center text-sm font-semibold text-brand-700">
+            <Link to="/mau-hoa" className="block py-2 text-center text-sm text-muted underline-offset-4 transition hover:text-ink hover:underline">
               ← Tiếp tục chọn hoa
             </Link>
           </aside>
 
           <BottomBar desktopHidden>
             <div className="flex-1">
-              <p className="text-xs text-stone-500">Tổng (chưa gồm ship)</p>
-              <p className="text-lg font-bold tabular-nums">{money(q.total)}</p>
+              <p className="text-xs text-muted">Tổng (chưa gồm ship)</p>
+              <p className="text-lg font-medium tabular-nums">{money(q.total)}</p>
             </div>
             {checkout}
           </BottomBar>

@@ -48,6 +48,8 @@
 <style>
   .menu-card .panel { height: 160px; padding: 0; overflow: hidden; }
   .menu-card .panel img { width: 100%; height: 100%; object-fit: cover; }
+  /* 1024–1279px: menu chật; "Ưu đãi" đã có trong menu "Bó hoa" nên ẩn khỏi thanh để "Hoa sự kiện" vừa chỗ */
+  @media (min-width: 1024px) and (max-width: 1279px) { .nav__item--wide-only { display: none; } }
   .feature__photo { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: min(560px, var(--ly-fit, 560px)); }
   .feature__photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .step .panel { height: 300px; padding: 0; overflow: hidden; }
@@ -116,8 +118,9 @@
       </div>
       <div class="nav__item"><a class="nav__link" href="#hoa-tuoi">Hoa tươi</a></div>
       <div class="nav__item"><a class="nav__link" href="#cach-dat">Cách đặt</a></div>
-      <div class="nav__item"><a class="nav__link" href="#uu-dai">Ưu đãi</a></div>
+      <div class="nav__item nav__item--wide-only"><a class="nav__link" href="#uu-dai">Ưu đãi</a></div>
       <div class="nav__item"><a class="nav__link" href="#giao-hang">Giao hàng</a></div>
+      <div class="nav__item"><a class="nav__link" href="/dich-vu-su-kien">Hoa sự kiện</a></div>
       <div class="nav__item"><a class="nav__link" href="/don-cua-toi">Đơn của tôi</a></div>
     </nav>
     <div class="nav__actions">
@@ -266,7 +269,7 @@
           <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Maia</a>
           <p class="footer__lede">Dự án demo: thanh toán chạy qua cổng giả lập, không trừ tiền thật.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Bó hoa</h3><ul><li><a href="/mau-hoa">Tất cả mẫu</a></li><li><a href="/mau-hoa#uu-dai">Ưu đãi hôm nay</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Bó hoa</h3><ul><li><a href="/mau-hoa">Tất cả mẫu</a></li><li><a href="/mau-hoa#uu-dai">Ưu đãi hôm nay</a></li><li><a href="/dich-vu-su-kien">Hoa cưới &amp; sự kiện</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Đơn hàng</h3><ul><li><a href="/gio-hang">Giỏ hàng</a></li><li><a href="/don-cua-toi">Đơn của tôi</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Giao hàng</h3><ul><li><a href="#cach-dat">Cách đặt</a></li><li><a href="#giao-hang">Phí và khung giờ</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Dự án</h3><ul><li><a href="https://github.com/TriLN91/Maia_Flower">Mã nguồn</a></li><li><a href="/admin">Trang quản trị</a></li></ul></div>

@@ -32,14 +32,14 @@ export function ServerWakeBanner() {
 
   if (state === "slow")
     return (
-      <div role="status" className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
+      <div role="status" className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-2.5 text-center text-sm text-amber-900">
         <span className="inline-block size-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
-        Máy chủ demo đang khởi động (gói miễn phí, khoảng 1 phút) — dữ liệu sẽ tự hiện, bạn đợi chút nhé.
+        Máy chủ demo đang khởi động (gói miễn phí, khoảng 1 phút). Dữ liệu sẽ tự hiện, bạn đợi chút nhé.
       </div>
     );
   if (state === "down")
     return (
-      <div role="alert" className="bg-red-100 px-4 py-2 text-center text-sm text-red-900">
+      <div role="alert" className="bg-red-100 px-4 py-2.5 text-center text-sm text-red-900">
         Không kết nối được máy chủ. Bạn tải lại trang sau ít phút nhé.
       </div>
     );
