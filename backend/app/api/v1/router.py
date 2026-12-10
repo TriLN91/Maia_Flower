@@ -12,6 +12,7 @@ from app.api.v1 import (
     admin_pricing,
     auth,
     health,
+    media,
     payments,
     shop,
     shop_delivery,
@@ -38,3 +39,4 @@ api_router.include_router(admin_event_catalog.router)
 api_router.include_router(admin_event_sales.router)
 api_router.include_router(admin_event_projects.router)
 api_router.include_router(shop_events.router)
+api_router.include_router(media.router)

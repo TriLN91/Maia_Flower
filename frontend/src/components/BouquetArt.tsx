@@ -423,15 +423,40 @@ function Art({ template }: { template: Template }) {
 
 const MemoArt = memo(Art, (a, b) => a.template.slug === b.template.slug);
 
+/**
+ * Ảnh thay thế (Wikimedia Commons, ghi công ở /credits.html) cho các mẫu mà ảnh khớp đúng công thức —
+ * cùng ảnh trang chủ tĩnh đang dùng, để trang chủ và catalog không lệch nhau. Ảnh shop tự tải lên
+ * (`image_url`) luôn được ưu tiên; mẫu không có ảnh khớp công thức thì giữ hình vẽ.
+ */
+const STAND_IN: Record<string, { id: string; max: number; alt: string }> = {
+  "do-ruc-dam-me": { id: "f85667180", max: 1280, alt: "Bó hồng đỏ gói giấy hồng" },
+  "tinh-khoi": { id: "f22389183", max: 1280, alt: "Bó hồng trắng với lá xanh" },
+  "tulip-ha-lan": { id: "f25225999", max: 1280, alt: "Bó tulip hồng" },
+};
+
 export function BouquetArt({
   template,
   className = "aspect-[4/5]",
+  sizes = "(max-width: 767px) 50vw, 300px",
+  eager,
 }: {
   template: Template;
   className?: string;
+  sizes?: string;
+  eager?: boolean;
 }) {
+  const load = eager ? "eager" : "lazy";
   if (template.image_url)
-    return <img src={template.image_url} alt={template.name} className={`w-full object-cover ${className}`} loading="lazy" />;
+    return <img src={template.image_url} alt={template.name} className={`w-full object-cover ${className}`} loading={load} decoding="async" />;
+  const s = STAND_IN[template.slug];
+  if (s) {
+    const f = (w: number | null) => `/assets/img/photo-${s.id}${w ? `-${w}` : ""}.webp`;
+    return (
+      <img src={f(960)} srcSet={`${f(500)} 500w, ${f(960)} 960w, ${f(null)} ${s.max}w`} sizes={sizes}
+        alt={s.alt} className={`w-full object-cover ${className}`}
+        loading={load} decoding="async" />
+    );
+  }
   return (
     <div className={`w-full overflow-hidden ${className}`}>
       <MemoArt template={template} />

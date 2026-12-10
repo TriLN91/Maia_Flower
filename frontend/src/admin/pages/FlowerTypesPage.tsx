@@ -6,6 +6,7 @@ import { friendlyError } from "../../lib/errors";
 import { money } from "../../lib/format";
 import { admin, useSession, type FlowerType, type FlowerTypeInput } from "../api";
 import { ActiveBadge, Card, ConfirmDialog, DataTable, Dialog, Field, FilterSelect, PageTitle, Toolbar, fold, inputCls, type Column } from "../ui";
+import { ImagePicker } from "../media";
 
 type Show = "active" | "inactive" | "all";
 const EMPTY: FlowerTypeInput = { name: "", color: "", reference_cost: 0, vase_life_days: 5, image_url: null };
@@ -44,9 +45,7 @@ function FlowerForm({ initial, onClose }: { initial: FlowerType | null; onClose:
       <Field label="Giá vốn tham khảo (đ/cành)" hint="Dùng khi chưa có lô nhập; giá vốn thật lấy từ các lô">
         <input type="number" required min={0} step={100} value={f.reference_cost} onChange={(e) => setF({ ...f, reference_cost: +e.target.value })} className={`${inputCls} tabular-nums`} />
       </Field>
-      <Field label="Link ảnh (tùy chọn)" hint="Địa chỉ http(s) tới ảnh loại hoa">
-        <input type="url" value={f.image_url ?? ""} onChange={(e) => setF({ ...f, image_url: e.target.value })} className={inputCls} placeholder="https://…" />
-      </Field>
+      <ImagePicker label="Ảnh loại hoa (tùy chọn)" value={f.image_url || null} onChange={(v) => setF({ ...f, image_url: v })} />
       {save.error && <ErrorBox message={friendlyError(save.error)} />}
       <div className="flex justify-end gap-2 pt-1">
         <Button type="button" variant="secondary" onClick={onClose}>Hủy</Button>

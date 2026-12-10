@@ -28,6 +28,8 @@ export function friendlyError(err: unknown): string {
       return "Đã quá 15 phút giữ hoa. Bạn đặt lại đơn mới nhé.";
     case "ORDER_NOT_PAYABLE":
       return "Đơn này không còn chờ thanh toán.";
+    case "INVALID_SIGNATURE":
+      return "Link kết quả thanh toán không hợp lệ. Mở đơn của bạn để xem trạng thái thật.";
     case "RATE_LIMITED":
       return `Bạn thao tác hơi nhanh, thử lại sau ${x.retry_after ?? 30} giây nhé.`;
     case "ADDRESS_SEARCH_UNAVAILABLE":
@@ -62,6 +64,13 @@ export function friendlyError(err: unknown): string {
       return "Khung giờ này trùng với một khung đã có.";
     case "CAPACITY_BELOW_RESERVED":
       return "Sức chứa không được thấp hơn số đơn đã đặt trong khung.";
+    // ---- Thư viện ảnh
+    case "UNSUPPORTED_IMAGE":
+      return "Chỉ nhận ảnh JPEG, PNG hoặc WebP.";
+    case "FILE_TOO_LARGE":
+      return "Ảnh quá lớn (tối đa 5 MB sau khi nén).";
+    case "EMPTY_FILE":
+      return "File ảnh trống.";
     // ---- Dịch vụ sự kiện / B2B (services/events/*)
     case "IN_USE":
       return "Mục này đã được dùng trong báo giá hoặc gói nên không xóa được. Bạn tắt hiển thị thay vì xóa nhé.";

@@ -57,7 +57,7 @@ Dự án giải quyết bằng ba khối nghiệp vụ liên kết với nhau:
 - **Dự báo:** biểu đồ nhu cầu theo loại hoa, gợi ý lượng cần nhập, kết quả backtest.
 - **Cài đặt:** giảm giá động (trần, sàn biên lợi nhuận, công tắc tổng), khung giờ và sức chứa.
 
-### Dịch vụ hoa sự kiện / B2B (backend — chưa có giao diện)
+### Dịch vụ hoa sự kiện / B2B (web cho khách + quản trị)
 - Catalog dịch vụ và gói (tiệc cưới, nhà hàng – khách sạn, doanh nghiệp, khai trương…) do chủ shop cấu hình.
 - Yêu cầu tư vấn công khai → báo giá có phiên bản (khóa khi đã gửi, khách xem / chấp nhận qua link) → dự án.
 - Dự án: đặt cọc, phân công nhân viên (chặn trùng lịch), giữ hoa qua cùng sổ kho FEFO với đơn lẻ.
@@ -66,8 +66,8 @@ Dự án giải quyết bằng ba khối nghiệp vụ liên kết với nhau:
 ## 4. Điểm kỹ thuật nổi bật
 
 1. **Chống bán vượt cho cả giỏ hàng.** Gộp nhu cầu của mọi bó theo loại hoa, phân bổ trong một transaction all-or-nothing, khóa dòng (`SELECT … FOR UPDATE`) theo thứ tự cố định để tránh deadlock. Có test bắn 50 request đặt hàng đồng thời: không bán vượt.
-2. **FEFO có xét giờ giao.** Lấy lô hết hạn sớm nhất *mà vẫn còn tươi tới giờ bắt đầu khung giao*; đơn hết hạn giữ chỗ thì hoa được nhả về **đúng lô cũ**.
-3. **Sổ kho bất biến (ledger).** Mọi thay đổi tồn kho (nhập, giữ, bán, nhả, hỏng, điều chỉnh) là một dòng `inventory_movements`; tồn kho luôn tính lại được từ lịch sử, có API đối soát.
+2. **FEFO có xét giờ giao.** Lấy lô hết hạn sớm nhất *mà vẫn còn hạn tới giờ kết thúc khung giao*; đơn hết hạn giữ chỗ thì hoa được nhả về **đúng lô cũ**.
+3. **Sổ kho bất biến (ledger).** Mọi thay đổi tồn kho (nhập, giữ, nhả, hỏng, điều chỉnh) là một dòng `inventory_movements`; tồn kho luôn tính lại được từ lịch sử, có API đối soát.
 4. **Giữ hai tài nguyên khan hiếm cùng lúc.** Hoa và chỗ trong khung giờ được giữ trong cùng một transaction — cùng thành công hoặc cùng thất bại.
 5. **Thanh toán an toàn.** Cổng giả lập ký **HMAC-SHA512 theo chuẩn VNPay**, nên phần xác minh chữ ký, kiểm tra số tiền, IPN idempotent, xử lý IPN đến trễ / gửi trùng là code thật. Thay bằng VNPay chỉ cần thêm một provider mới.
 6. **Guest checkout an toàn.** Link theo dõi dùng token ngẫu nhiên không đoán được, **idempotency key** chống đặt trùng khi bấm 2 lần, rate limit bằng Redis (cửa sổ trượt, script Lua nguyên tử) chống dò mã và spam đơn giữ hoa.
@@ -118,12 +118,12 @@ Dự án giải quyết bằng ba khối nghiệp vụ liên kết với nhau:
 
 | Hạng mục | Số lượng |
 |---|---|
-| API endpoint | 136 |
-| Bảng cơ sở dữ liệu | 36 |
-| Migration (Alembic) | 9 |
-| Test tự động (backend) | 267 test, 23 file — tất cả pass |
-| Dòng code Python (app / test) | ~12.900 / ~4.400 |
-| Dòng code TypeScript (frontend) | ~4.800 |
+| API endpoint | 141 |
+| Bảng cơ sở dữ liệu | 37 |
+| Migration (Alembic) | 10 |
+| Test tự động (backend) | 271 test, 24 file — tất cả pass (2026-12-10) |
+| Dòng code Python (app / test) | ~13.200 / ~4.500 |
+| Dòng code TypeScript (frontend) | ~12.100 |
 
 **Dữ liệu demo:** script mô phỏng 365 ngày bán hàng, tái lập được bằng seed (nhập lô theo lịch, đơn theo thứ trong tuần và ngày lễ, lấy hoa FEFO, hoa hỏng theo chất lượng nhà cung cấp). Với `--seed 42`: 7.346 đơn, ngày đông nhất 14/2 (126 đơn), hao hụt 13,5%, sổ kho khớp 100%. *Đây là dữ liệu mô phỏng, không phải số liệu kinh doanh thật.*
 
@@ -161,7 +161,7 @@ npm --prefix frontend install && npm --prefix frontend run dev
 - Tài khoản demo: `owner@maiaflower.vn` (chủ shop), `tho@maiaflower.vn` (thợ bó), mật khẩu là `DEMO_ACCOUNT_PASSWORD`.
 - Chạy test: `docker compose exec api pytest -q`
 
-Chi tiết hơn: [README](../README.md) · [Tài liệu thiết kế](DESIGN.md) · [Hướng dẫn deploy](DEPLOY.md) · [Lộ trình](ROADMAP.md)
+Chi tiết hơn: [Sổ tay dự án](handbook/README.md) · [README](../README.md) · [Tài liệu thiết kế](DESIGN.md) · [Hướng dẫn deploy](DEPLOY.md) · [Lộ trình](ROADMAP.md)
 
 ## 10. Hướng phát triển
 

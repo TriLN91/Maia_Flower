@@ -11,6 +11,7 @@ import {
   CogIcon,
   GiftIcon,
   GridIcon,
+  ImageIcon,
   LeafIcon,
   ReceiptIcon,
   SparkleIcon,
@@ -30,6 +31,7 @@ import { DeliveryPage } from "./pages/DeliveryPage";
 import { FlowerTypesPage } from "./pages/FlowerTypesPage";
 import { ForecastPage } from "./pages/ForecastPage";
 import { InventoryPage } from "./pages/InventoryPage";
+import { MediaPage } from "./pages/MediaPage";
 import { OrderDetailPage, OrdersPage } from "./pages/OrdersPage";
 import { PricingPage } from "./pages/PricingPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -62,6 +64,7 @@ const GROUPS: { title?: string; items: NavItem[] }[] = [
       { to: "/admin/don-hang", label: "Đơn hàng", icon: ReceiptIcon },
       { to: "/admin/mau-bo", label: "Mẫu bó hoa", icon: GiftIcon },
       { to: "/admin/gia", label: "Giá & giảm giá", icon: TagIcon },
+      { to: "/admin/anh", label: "Thư viện ảnh", icon: ImageIcon },
     ],
   },
   {
@@ -295,6 +298,7 @@ export default function AdminApp() {
         <Route path="mau-bo/moi" element={<RequireOwner><TemplateEditorPage /></RequireOwner>} />
         <Route path="mau-bo/:id" element={<TemplateEditorPage />} />
         <Route path="gia" element={<PricingPage />} />
+        <Route path="anh" element={<MediaPage />} />
         <Route path="kho" element={<InventoryPage />} />
         <Route path="loai-hoa" element={<FlowerTypesPage />} />
         <Route path="nha-cung-cap" element={<SuppliersPage />} />

@@ -47,7 +47,8 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
   const res = await fetch(apiUrl(path), {
     ...init,
     headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      // FormData (tải ảnh): để trình duyệt tự đặt multipart boundary
+      ...(init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
       ...(current ? { Authorization: `Bearer ${current.token}` } : {}),
       ...init.headers,
     },
@@ -253,6 +254,23 @@ export interface Holiday {
   flower_type_id: number | null;
 }
 export type HolidayInput = Omit<Holiday, "id">;
+export interface MediaUsage {
+  kind: "template" | "flower_type" | "event_service" | "event_package";
+  id: number;
+  name: string;
+}
+export interface MediaAsset {
+  id: number;
+  url: string;
+  content_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  original_name: string | null;
+  alt: string;
+  created_at: string;
+  used_by: MediaUsage[];
+}
 export interface StaffMember {
   id: number;
   email: string;
@@ -403,6 +421,18 @@ export const admin = {
     send<DeliverySlot>("PATCH", `/admin/delivery-slots/${id}`, b),
   deliverySettings: () => call<DeliverySettings>("/admin/settings/delivery"),
   saveDeliverySettings: (b: DeliverySettings) => send<DeliverySettings>("PUT", "/admin/settings/delivery", b),
+
+  media: (offset = 0, limit = 120) => call<{ items: MediaAsset[]; total: number; limit: number; offset: number }>(`/admin/media?limit=${limit}&offset=${offset}`),
+  uploadMedia: (file: Blob, name: string, meta: { alt?: string; width?: number; height?: number } = {}) => {
+    const fd = new FormData();
+    fd.append("file", file, name);
+    if (meta.alt) fd.append("alt", meta.alt);
+    if (meta.width) fd.append("width", String(meta.width));
+    if (meta.height) fd.append("height", String(meta.height));
+    return call<MediaAsset>("/admin/media", { method: "POST", body: fd });
+  },
+  updateMedia: (id: number, alt: string) => send<MediaAsset>("PATCH", `/admin/media/${id}`, { alt }),
+  deleteMedia: (id: number) => send<void>("DELETE", `/admin/media/${id}`),
 
   staff: () => call<StaffMember[]>("/staff"),
   createStaff: (b: { email: string; full_name: string; password: string; role: "staff" | "owner" }) =>

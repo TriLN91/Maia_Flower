@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../api/client";
 import type { Template } from "../api/types";
 import { flowerDot } from "../components/BouquetArt";
-import { LeafIcon } from "../components/icons";
+import { LeafIcon, SearchIcon } from "../components/icons";
 import { CardSkeleton, Empty, ErrorBox, PageHeader, Section, TemplateCard } from "../components/ui";
 import { earliestLabel, useEarliestSlot } from "../lib/delivery";
 import { friendlyError } from "../lib/errors";
@@ -26,6 +26,9 @@ const PRICE_RANGES = [
 const mainColor = (t: Template) => t.items[0]?.flower_type.color ?? "";
 const mainFlower = (t: Template) => t.items[0]?.flower_type;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** So khớp không phân biệt hoa thường và dấu: "tulip" khớp "Tulip Hà Lan", "cuc" khớp "Cúc tana". */
+const norm = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
@@ -77,6 +80,7 @@ export function HomePage() {
   const [sort, setSort] = useState("name");
   const [color, setColor] = useState<string>("all");
   const [range, setRange] = useState("all");
+  const [search, setSearch] = useState("");
   const fresh = useQuery({ queryKey: ["fresh-today"], queryFn: api.freshToday });
   const all = useQuery({ queryKey: ["templates", sort], queryFn: () => api.templates(sort) });
 
@@ -94,9 +98,17 @@ export function HomePage() {
     return [...m.entries()];
   }, [items]);
   const test = PRICE_RANGES.find((r) => r.id === range)!.test;
-  const shown = items.filter((t) => (color === "all" || mainColor(t) === color) && test(t.final_price ?? t.price));
+  const needle = norm(search.trim());
+  const matches = (t: Template) =>
+    !needle || norm(t.name).includes(needle) || t.items.some((i) => norm(i.flower_type.name).includes(needle));
+  const shown = items.filter((t) => (color === "all" || mainColor(t) === color) && test(t.final_price ?? t.price) && matches(t));
   const minPrice = items.length ? Math.min(...items.map((t) => t.final_price ?? t.price)) : null;
-  const filtered = color !== "all" || range !== "all";
+  const filtered = color !== "all" || range !== "all" || needle !== "";
+  const reset = () => {
+    setColor("all");
+    setRange("all");
+    setSearch("");
+  };
 
   return (
     <div className="space-y-16 sm:space-y-24">
@@ -154,6 +166,20 @@ export function HomePage() {
         }
       >
         <div className="space-y-3">
+          <div className="relative max-w-md">
+            <label htmlFor="tim-mau" className="sr-only">
+              Tìm mẫu hoa
+            </label>
+            <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+            <input
+              id="tim-mau"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm theo tên mẫu hoặc loại hoa, vd. tulip"
+              className="field pl-10"
+            />
+          </div>
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Lọc theo tông màu">
             <Chip active={color === "all"} onClick={() => setColor("all")}>
               Mọi tông màu
@@ -183,10 +209,7 @@ export function HomePage() {
                   {" · "}
                   <button
                     className="text-brand-700 underline underline-offset-4"
-                    onClick={() => {
-                      setColor("all");
-                      setRange("all");
-                    }}
+                    onClick={reset}
                   >
                     Bỏ lọc
                   </button>
@@ -204,13 +227,10 @@ export function HomePage() {
         )}
         {all.data && items.length > 0 && shown.length === 0 && (
           <div className="rounded-3xl border border-dashed border-stone-300 p-10 text-center text-muted">
-            Không có mẫu nào khớp bộ lọc.{" "}
+            {needle ? `Không có mẫu nào khớp “${search.trim()}”.` : "Không có mẫu nào khớp bộ lọc."}{" "}
             <button
               className="font-medium text-brand-700 underline underline-offset-4"
-              onClick={() => {
-                setColor("all");
-                setRange("all");
-              }}
+              onClick={reset}
             >
               Bỏ lọc
             </button>

@@ -52,6 +52,13 @@ export const UserIcon = (p: P) => (
     <path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5" />
   </svg>
 );
+export const SearchIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </svg>
+);
+
 export const ReceiptIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
@@ -177,5 +184,12 @@ export const LayersIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 3.5 21 8l-9 4.5L3 8l9-4.5Z" />
     <path d="M3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5" />
+  </svg>
+);
+export const ImageIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <circle cx="9" cy="9.5" r="1.6" />
+    <path d="m4 17 4.5-4.5 3.5 3.5 2.5-2.5L20 18" />
   </svg>
 );

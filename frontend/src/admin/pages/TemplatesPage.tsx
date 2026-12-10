@@ -8,6 +8,7 @@ import { friendlyError } from "../../lib/errors";
 import { dateTime, money } from "../../lib/format";
 import { admin, useSession, type AdminTemplate, type RecipeItem } from "../api";
 import { ActiveBadge, Card, ConfirmDialog, DataTable, Field, FilterSelect, Note, Notice, PageTitle, Toolbar, fold, inputCls, type Column } from "../ui";
+import { ImagePicker } from "../media";
 
 type Show = "active" | "inactive" | "all";
 const stems = (t: AdminTemplate) => t.items.reduce((n, i) => n + i.quantity, 0);
@@ -194,9 +195,8 @@ function Editor({ template }: { template: AdminTemplate | null }) {
               <Field label="Mô tả cho khách">
                 <textarea rows={4} maxLength={5000} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} className={`${inputCls} py-2`} />
               </Field>
-              <Field label="Link ảnh (tùy chọn)" hint="Bỏ trống: cửa hàng tự vẽ hình bó theo màu các loại hoa">
-                <input type="url" value={d.image_url} onChange={(e) => setD({ ...d, image_url: e.target.value })} className={inputCls} placeholder="https://…" />
-              </Field>
+              <ImagePicker label="Ảnh bó hoa (tùy chọn)" value={d.image_url || null} onChange={(v) => setD({ ...d, image_url: v ?? "" })}
+                hint="Bỏ trống: cửa hàng tự vẽ hình bó theo màu các loại hoa" />
             </fieldset>
           </Card>
 

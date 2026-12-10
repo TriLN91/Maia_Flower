@@ -107,8 +107,13 @@ export function Dialog({
     <dialog
       ref={ref}
       onClick={(e) => e.stopPropagation()}
-      onClose={onClose}
+      // close/cancel của hộp con (vd. chọn ảnh trong form) lan qua cây React lên hộp cha —
+      // chỉ xử lý khi sự kiện đến từ chính hộp này.
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}

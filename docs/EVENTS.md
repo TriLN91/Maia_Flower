@@ -119,7 +119,7 @@ Dùng nguyên 2 vai trò sẵn có (`owner`, `staff`), không thêm vai trò m�
 | Giữ / nhả hoa | | | ✅ |
 | Thanh toán, phân công, lịch sử | | | ✅ |
 
-Link của khách dùng token ngẫu nhiên 256 bit và có giới hạn tần suất. Ảnh tham khảo chỉ nhận URL `http(s)` vì dự án chưa có hạ tầng upload.
+Link của khách dùng token ngẫu nhiên 256 bit và có giới hạn tần suất. Ảnh tham khảo của khách chỉ nhận URL `http(s)` vì khách chưa được tải ảnh lên.
 
 ## 7. API
 
@@ -209,7 +209,7 @@ Giới hạn hiện tại (do backend chưa có):
 - **Không có API tổng hợp tiền** (doanh thu sự kiện, tổng cọc đã thu, tổng còn phải thu). Trang tổng quan chỉ hiện các con số đếm được từ `total` của danh sách, không tự cộng tiền ở frontend.
 - **Không có API lịch rảnh của nhân viên.** Trùng lịch chỉ biết khi phân công (`409 STAFF_CONFLICT`). Lịch hiện các dự án theo ngày sự kiện; phân công của từng ngày lấy từ chi tiết dự án.
 - **Thợ không xem được danh sách nhân viên** (`/staff` chỉ cho chủ shop), nên ở bản vận hành phân công hiện "Nhân viên #id".
-- **Không có upload ảnh:** ảnh dịch vụ, gói, ảnh tham khảo của khách đều nhập bằng link `http(s)`.
+- **Khách không tải được ảnh lên:** ảnh tham khảo nhập bằng link `http(s)`. Ảnh dịch vụ và gói do chủ shop chọn từ thư viện ảnh.
 - **Câu hỏi riêng theo loại sự kiện** không có trường riêng ở backend (khu vực trang trí, phong cách, tần suất thay hoa, hoa cầm tay cô dâu…) được ghi vào ô "Yêu cầu" kèm nhãn.
 - **Danh sách báo giá không trả `project_id`,** nên chưa lọc được "đã chấp nhận nhưng chưa thành dự án".
 - Chủ shop **không nên tự mở link báo giá của khách:** lần mở đầu tiên được backend tính là "khách đã xem".

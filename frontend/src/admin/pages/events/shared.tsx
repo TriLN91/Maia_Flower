@@ -136,29 +136,6 @@ export function Timeline({ items, statusLabel, staffName }: { items: Activity[];
   );
 }
 
-/** Danh sách link ảnh (http/https), mỗi dòng một link — backend chưa có upload. */
-export function ImageUrlsField({ value, onChange, max = 10 }: { value: string[]; onChange: (v: string[]) => void; max?: number }) {
-  const text = value.join("\n");
-  const bad = value.find((u) => !/^https?:\/\/\S+$/.test(u));
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-stone-700">Link ảnh</span>
-      <textarea
-        rows={3}
-        value={text}
-        onChange={(e) => onChange(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, max))}
-        className="field min-h-24 py-2"
-        placeholder="https://… (mỗi dòng một link)"
-      />
-      {bad ? <span className="block text-xs text-red-700">"{bad}" chưa phải link http(s).</span> : <span className="block text-xs text-muted">Tối đa {max} ảnh. Shop chưa có chỗ tải ảnh lên nên dùng link.</span>}
-      {value.length > 0 && !bad && (
-        <span className="flex flex-wrap gap-2 pt-1">
-          {value.map((u) => <img key={u} src={u} alt="" className="size-14 rounded-md border border-line object-cover" loading="lazy" />)}
-        </span>
-      )}
-    </label>
-  );
-}
 export const validUrls = (v: string[]) => v.every((u) => /^https?:\/\/\S+$/.test(u));
 
 /** Số tiền nhập tay: rỗng = null. */

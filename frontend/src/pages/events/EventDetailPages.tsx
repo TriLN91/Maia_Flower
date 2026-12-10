@@ -8,7 +8,9 @@ import { BtnArrow, Empty, ErrorBox, Loading, btnCls } from "../../components/ui"
 import { friendlyError } from "../../lib/errors";
 import { money } from "../../lib/format";
 import { useTitle } from "../../lib/title";
-import { PackageCard, STOCK_PHOTOS, photoSet } from "./EventsLandingPage";
+import { PackageCard } from "./EventsLandingPage";
+import { Lookbook } from "./Lookbook";
+import { EVENT_PHOTOS, photoSrc, photoSrcSet, photosFor } from "./photos";
 
 function Back() {
   return (
@@ -31,13 +33,13 @@ function NotFoundOr({ error, retry }: { error: unknown; retry: () => void }) {
 }
 
 /** Thư viện ảnh: ảnh lớn + dải ảnh nhỏ để đổi. Không có ảnh thì dùng ảnh có sẵn của shop. */
-function Gallery({ urls, alt }: { urls: string[]; alt: string }) {
+function Gallery({ urls, alt, cat }: { urls: string[]; alt: string; cat: string }) {
   const [i, setI] = useState(0);
   if (urls.length === 0) {
-    const p = STOCK_PHOTOS[1];
+    const p = photosFor(cat)[0] ?? EVENT_PHOTOS[0];
     return (
       <div className="aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper">
-        <img src={`${p.src}.webp`} srcSet={photoSet(p.src)} sizes="(max-width: 1023px) 100vw, 560px" alt={p.alt} className="size-full object-cover" />
+        <img src={photoSrc(p, 1280)} srcSet={photoSrcSet(p)} sizes="(max-width: 1023px) 100vw, 560px" alt={p.alt} className="size-full object-cover" />
       </div>
     );
   }
@@ -88,7 +90,7 @@ export function EventServicePage() {
   return (
     <div className="space-y-20">
       <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
-        <Gallery urls={v.image_urls} alt={v.name} />
+        <Gallery urls={v.image_urls} alt={v.name} cat={v.category.slug} />
         <div className="space-y-6 lg:sticky lg:top-28">
           <Back />
           <div className="space-y-3">
@@ -115,6 +117,10 @@ export function EventServicePage() {
           </Link>
         </div>
       </div>
+      <section className="space-y-6">
+        <h2 className="display text-3xl text-ink">Ý tưởng tương tự</h2>
+        <Lookbook cat={v.category.slug} catName={v.category.name} />
+      </section>
       {pkgs.length > 0 && (
         <section className="space-y-6">
           <h2 className="display text-3xl text-ink">Gói có dịch vụ này</h2>
@@ -142,8 +148,9 @@ export function EventPackagePage() {
   );
 
   return (
+    <div className="space-y-20">
     <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
-      <Gallery urls={v.image_urls} alt={v.name} />
+      <Gallery urls={v.image_urls} alt={v.name} cat={v.category.slug} />
       <div className="space-y-6">
         <Back />
         <div className="space-y-3">
@@ -175,6 +182,11 @@ export function EventPackagePage() {
           Yêu cầu báo giá gói này <BtnArrow />
         </Link>
       </div>
+    </div>
+      <section className="space-y-6">
+        <h2 className="display text-3xl text-ink">Ý tưởng tương tự</h2>
+        <Lookbook cat={v.category.slug} catName={v.category.name} />
+      </section>
     </div>
   );
 }

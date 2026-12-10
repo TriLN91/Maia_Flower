@@ -10,7 +10,8 @@ import { useTitle } from "../../../lib/title";
 import { admin, useSession } from "../../api";
 import { ev, type PackageAdmin, type PackageInput, type PackageItemInput } from "../../eventsApi";
 import { Card, ConfirmDialog, DataTable, Field, FilterSelect, Notice, PageTitle, Toolbar, inputCls, type Column } from "../../ui";
-import { Badge, Crumbs, ImageUrlsField, numOrNull, useCategories, useDebounced, validUrls } from "./shared";
+import { Badge, Crumbs, numOrNull, useCategories, useDebounced, validUrls } from "./shared";
+import { ImagesField } from "../../media";
 
 type Show = "active" | "inactive" | "all";
 
@@ -208,7 +209,7 @@ function PackageEditor({ initial }: { initial: PackageAdmin | null }) {
               <Field label="Khu vực trang trí" hint="Mỗi dòng một khu vực, vd. Cổng chào, Bàn gallery, Sân khấu">
                 <textarea rows={3} value={f.decoration_areas} onChange={(e) => set("decoration_areas", e.target.value)} className="field min-h-24 py-2" />
               </Field>
-              <ImageUrlsField value={f.image_urls} onChange={(v) => set("image_urls", v)} />
+              <ImagesField label="Ảnh gói" value={f.image_urls} onChange={(v) => set("image_urls", v)} hint="Ảnh đầu tiên là ảnh bìa trên trang khách." />
             </div>
           </Card>
 

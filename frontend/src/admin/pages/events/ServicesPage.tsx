@@ -7,7 +7,8 @@ import { money } from "../../../lib/format";
 import { useSession } from "../../api";
 import { ev, type ServiceAdmin, type ServiceInput } from "../../eventsApi";
 import { ActiveBadge, Card, ConfirmDialog, DataTable, Dialog, Field, FilterSelect, PageTitle, Toolbar, inputCls, type Column } from "../../ui";
-import { Badge, Crumbs, ImageUrlsField, numOrNull, useCategories, useDebounced, validUrls } from "./shared";
+import { Badge, Crumbs, numOrNull, useCategories, useDebounced, validUrls } from "./shared";
+import { ImagesField } from "../../media";
 
 type Show = "active" | "inactive" | "all";
 
@@ -120,7 +121,7 @@ function ServiceForm({ initial, categories, onClose }: { initial: ServiceAdmin |
           <input maxLength={140} value={f.slug} onChange={(e) => set("slug", e.target.value)} className={inputCls} />
         </Field>
       </div>
-      <ImageUrlsField value={f.image_urls} onChange={(v) => set("image_urls", v)} />
+      <ImagesField label="Ảnh dịch vụ" value={f.image_urls} onChange={(v) => set("image_urls", v)} hint="Ảnh đầu tiên là ảnh bìa trên trang khách." />
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" checked={f.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-5 accent-brand-700" />
         Đang nhận đặt (bỏ chọn khi tạm hết lịch, dịch vụ vẫn hiện trên trang)

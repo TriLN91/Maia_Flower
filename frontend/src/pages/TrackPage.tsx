@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
-import { api } from "../api/client";
+import { ApiError, api } from "../api/client";
 import type { OrderStatus } from "../api/types";
-import { CheckIcon, ClockIcon, GiftIcon, PinIcon, UserIcon } from "../components/icons";
+import { CheckIcon, ClockIcon, GiftIcon, PinIcon, ReceiptIcon, UserIcon } from "../components/icons";
 import { OrderItems } from "../components/OrderItems";
-import { BtnArrow, Button, ErrorBox, Loading, btnCls } from "../components/ui";
+import { BtnArrow, Button, Empty, ErrorBox, Loading, btnCls } from "../components/ui";
 import { friendlyError } from "../lib/errors";
 import { useTitle } from "../lib/title";
 import { STATUS, dateTime, money, timeRange } from "../lib/format";
@@ -79,7 +79,14 @@ export function TrackPage() {
 
   if (order.isPending) return <Loading />;
   if (order.error)
-    return (
+    return order.error instanceof ApiError && order.error.status === 404 ? (
+      <Empty icon={<ReceiptIcon />} title="Không tìm thấy đơn">
+        <p>Link theo dõi không đúng hoặc đã bị cắt mất ký tự. Bạn mở lại đúng đường link shop gửi khi đặt hàng nhé.</p>
+        <Link to="/don-cua-toi" className={btnCls("primary", "mt-6")}>
+          Xem đơn của tôi <BtnArrow />
+        </Link>
+      </Empty>
+    ) : (
       <div className="mx-auto max-w-xl py-10">
         <ErrorBox message={friendlyError(order.error)} onRetry={() => order.refetch()} />
       </div>
@@ -129,8 +136,17 @@ export function TrackPage() {
           {pay.error && <ErrorBox message={friendlyError(pay.error)} />}
         </section>
       )}
-      {o.status === "expired" && (
-        <ErrorBox message="Đơn đã hết 15 phút giữ hoa mà chưa thanh toán. Bạn đặt lại đơn mới nhé." />
+      {(o.status === "expired" || o.status === "cancelled") && (
+        <section className="space-y-4 rounded-3xl bg-paper p-6 sm:p-8">
+          <p className="text-stone-700">
+            {o.status === "expired"
+              ? "Đơn đã hết thời gian giữ hoa mà chưa thanh toán nên shop đã nhả hoa và khung giờ. Bạn chưa bị trừ tiền."
+              : "Đơn này đã bị hủy. Nếu bạn đã thanh toán, shop đã hoặc sẽ liên hệ hoàn tiền."}
+          </p>
+          <Link to="/mau-hoa" className={btnCls("primary", "w-full sm:w-auto")}>
+            Đặt đơn mới <BtnArrow />
+          </Link>
+        </section>
       )}
       {o.status === "needs_refund" && (
         <ErrorBox message="Shop rất tiếc không thể giao đơn này. Shop sẽ liên hệ hoàn tiền cho bạn." />
@@ -185,9 +201,11 @@ export function TrackPage() {
         <OrderItems order={o} />
       </section>
 
-      <Link to="/mau-hoa" className={btnCls("secondary", "w-full")}>
-        Tiếp tục mua hoa
-      </Link>
+      {o.status !== "expired" && o.status !== "cancelled" && (
+        <Link to="/mau-hoa" className={btnCls("secondary", "w-full")}>
+          Tiếp tục mua hoa
+        </Link>
+      )}
     </div>
   );
 }

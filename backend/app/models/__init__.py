@@ -36,6 +36,7 @@ from app.models.events import (
 )
 from app.models.forecasting import DemandForecast, HolidayFactor
 from app.models.inventory import Batch, BatchStatus, InventoryMovement, MovementType
+from app.models.media import MediaAsset
 from app.models.orders import (
     Order,
     OrderAllocation,
@@ -50,6 +51,7 @@ from app.models.settings import ShopSetting
 from app.models.staff_user import StaffRole, StaffUser
 
 __all__ = [
+    "MediaAsset",
     "ContactPreference",
     "EventAllocation",
     "EventCategory",

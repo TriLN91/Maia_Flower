@@ -7,17 +7,8 @@ import { BtnArrow, ErrorBox, btnCls } from "../../components/ui";
 import { friendlyError } from "../../lib/errors";
 import { money } from "../../lib/format";
 import { useTitle } from "../../lib/title";
-
-/** Ảnh có sẵn của shop (đã ghi nguồn ở /credits.html), dùng khi dịch vụ chưa có ảnh riêng. */
-export const STOCK_PHOTOS = [
-  { src: "/assets/img/photo-f22390142", alt: "Lan hồ điệp trắng và cẩm tú cầu xanh trong bình" },
-  { src: "/assets/img/photo-f61805416", alt: "Cành cẩm tú cầu hồng cắm trong bình thủy tinh trên bàn gỗ" },
-  { src: "/assets/img/photo-f30481078", alt: "Hồng đỏ, hồng phấn, hồng trắng và hoa baby chụp gần" },
-  { src: "/assets/img/photo-f22389183", alt: "Bó hồng trắng với lá xanh" },
-  { src: "/assets/img/photo-f138226682", alt: "Cành hoa xếp trên bàn bó hoa" },
-  { src: "/assets/img/photo-f148471964", alt: "Bó hồng cam và hồng vàng với lá xanh" },
-];
-export const photoSet = (base: string) => `${base}-500.webp 500w, ${base}-960.webp 960w, ${base}.webp 1280w`;
+import { Lookbook } from "./Lookbook";
+import { EVENT_PHOTOS, photoSrc, photoSrcSet, photosFor } from "./photos";
 
 const STEPS = [
   { t: "Gửi yêu cầu", d: "Cho shop biết loại sự kiện, ngày, địa điểm và ngân sách dự kiến. Chỉ cần tên và số điện thoại." },
@@ -28,14 +19,15 @@ const STEPS = [
 ];
 
 function ServiceCard({ s, i }: { s: EventService; i: number }) {
-  const photo = STOCK_PHOTOS[i % STOCK_PHOTOS.length];
+  const pool = photosFor(s.category.slug);
+  const photo = (pool.length ? pool : EVENT_PHOTOS)[i % (pool.length || EVENT_PHOTOS.length)];
   return (
     <article className="group relative flex flex-col gap-3 transition duration-300 hover:-translate-y-0.5">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-paper">
         {s.image_urls[0] ? (
           <img src={s.image_urls[0]} alt={s.name} loading="lazy" className="size-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]" />
         ) : (
-          <img src={`${photo.src}-960.webp`} srcSet={photoSet(photo.src)} sizes="(max-width: 639px) 100vw, 33vw" alt={photo.alt} loading="lazy" className="size-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]" />
+          <img src={photoSrc(photo)} srcSet={photoSrcSet(photo)} sizes="(max-width: 639px) 100vw, 33vw" alt={photo.alt} loading="lazy" className="size-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]" />
         )}
         {!s.is_available && <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2 py-1 text-xs font-medium text-stone-700">Tạm kín lịch</span>}
       </div>
@@ -90,8 +82,8 @@ export function EventsLandingPage() {
   const packages = useQuery({ queryKey: ["pub-ev-packages", cat], queryFn: () => eventsApi.packages({ category: cat || undefined }) });
   const info = useQuery({ queryKey: ["shop-info"], queryFn: api.shopInfo });
   const catName = cats.data?.find((c) => c.slug === cat)?.name;
-  const hero = STOCK_PHOTOS[0];
-  const band = STOCK_PHOTOS[4];
+  const hero = EVENT_PHOTOS[0];
+  const band = EVENT_PHOTOS.find((p) => p.id === "f193497696")!;
 
   return (
     <div className="space-y-24 sm:space-y-32">
@@ -109,7 +101,7 @@ export function EventsLandingPage() {
           </div>
         </div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-paper sm:aspect-[5/5] lg:aspect-[4/5]">
-          <img src={`${hero.src}.webp`} srcSet={photoSet(hero.src)} sizes="(max-width: 1023px) 100vw, 560px" alt={hero.alt} fetchPriority="high" className="size-full object-cover" />
+          <img src={photoSrc(hero, 1280)} srcSet={photoSrcSet(hero)} sizes="(max-width: 1023px) 100vw, 560px" alt={hero.alt} fetchPriority="high" className="size-full object-cover" />
         </div>
       </section>
 
@@ -159,6 +151,19 @@ export function EventsLandingPage() {
         )}
       </section>
 
+      {/* Mẫu trang trí: ảnh tham khảo theo loại sự kiện đang chọn */}
+      <section id="mau" className="scroll-mt-24 space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl space-y-2">
+            <p className="eyebrow">Mẫu trang trí</p>
+            <h2 className="display text-3xl text-ink sm:text-4xl">{catName ? `Ý tưởng cho ${catName.toLowerCase()}` : "Ý tưởng hoa cho từng loại tiệc"}</h2>
+            <p className="text-muted">Ảnh tham khảo phong cách. Chọn mẫu bạn thích, shop tư vấn hoa, màu và mức giá theo ngân sách của bạn.</p>
+          </div>
+          <Link to={`/dich-vu-su-kien/tu-van${cat ? `?nhom=${cat}` : ""}`} className={btnCls("secondary")}>Gửi mẫu bạn thích <BtnArrow /></Link>
+        </div>
+        <Lookbook cat={cat} catName={catName} />
+      </section>
+
       {/* Gói: chỉ hiện khi shop có gói */}
       {packages.data && packages.data.items.length > 0 && (
         <section id="goi" className="scroll-mt-24 space-y-8">
@@ -201,7 +206,7 @@ export function EventsLandingPage() {
           {info.data?.shop_address && <p className="text-sm text-stone-400">Xưởng hoa: {info.data.shop_address}</p>}
         </div>
         <div className="relative min-h-72">
-          <img src={`${band.src}-960.webp`} srcSet={photoSet(band.src)} sizes="(max-width: 1023px) 100vw, 50vw" alt={band.alt} loading="lazy" className="absolute inset-0 size-full object-cover" />
+          <img src={photoSrc(band)} srcSet={photoSrcSet(band)} sizes="(max-width: 1023px) 100vw, 50vw" alt={band.alt} loading="lazy" className="absolute inset-0 size-full object-cover" />
         </div>
       </section>
     </div>
