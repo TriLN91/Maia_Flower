@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 import { Button, ErrorBox, Loading } from "../../components/ui";
 import { friendlyError } from "../../lib/errors";
 import { dateTime, money } from "../../lib/format";
 import { admin, useSession, type AdminTemplate } from "../api";
-import { Card, FreshnessBar, PageTitle, inputCls } from "../ui";
+import { Card, FreshnessBar, Notice, PageTitle, inputCls } from "../ui";
 
 const LIMIT_LABEL: Record<string, string> = {
   step: "giới hạn bước",
@@ -32,8 +33,11 @@ function TemplateDetail({ t, owner }: { t: AdminTemplate; owner: boolean }) {
   });
 
   return (
-    <div className="space-y-3 rounded-xl bg-stone-50 p-3 text-sm">
-      <p className="text-stone-600">{t.items.map((i) => `${i.flower_type.name} ×${i.quantity}`).join(" · ")}</p>
+    <div className="mb-2 space-y-3 rounded-xl bg-paper/70 p-4 text-sm">
+      <p className="flex flex-wrap items-center justify-between gap-2 text-stone-600">
+        <span>{t.items.map((i) => `${i.flower_type.name} ×${i.quantity}`).join(" · ")}</span>
+        <Link to={`/admin/mau-bo/${t.id}`} className="inline-flex min-h-11 items-center font-medium text-brand-700 underline-offset-4 hover:underline">Sửa mẫu và công thức →</Link>
+      </p>
       {owner && (
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2">Giá bán
@@ -41,7 +45,7 @@ function TemplateDetail({ t, owner }: { t: AdminTemplate; owner: boolean }) {
           </label>
           <Button loading={save.isPending} disabled={price === t.price} onClick={() => save.mutate({ price })}>Lưu giá</Button>
           <label className="flex min-h-11 items-center gap-2">
-            <input type="checkbox" checked={t.discount_locked} onChange={(e) => save.mutate({ discount_locked: e.target.checked })} className="size-5 accent-brand-600" />
+            <input type="checkbox" checked={t.discount_locked} onChange={(e) => save.mutate({ discount_locked: e.target.checked })} className="size-5 accent-brand-700" />
             Không áp giảm giá động
           </label>
         </div>
@@ -50,13 +54,13 @@ function TemplateDetail({ t, owner }: { t: AdminTemplate; owner: boolean }) {
       {cost.data && (
         <p>
           Giá vốn hiện tại <b>{money(cost.data.cost)}</b>
-          {cost.data.margin_pct != null && <> · biên lợi nhuận <b>{cost.data.margin_pct}%</b></>}
+          {cost.data.margin_pct != null && <> · lãi trên vốn <b>{cost.data.margin_pct}%</b></>}
           {" "}· giá sàn {money(cost.data.price_floor)}
         </p>
       )}
-      {cost.data?.warnings.map((w) => <p key={w} className="rounded-lg bg-amber-50 px-3 py-2 text-amber-800">⚠ {WARNING_LABEL[w] ?? w}</p>)}
+      {cost.data?.warnings.map((w) => <Notice key={w} tone="warn">{WARNING_LABEL[w] ?? w}</Notice>)}
       <div>
-        <p className="mb-1 font-semibold">Vì sao giá thay đổi</p>
+        <p className="mb-1 font-medium">Vì sao giá thay đổi</p>
         {log.data?.length ? (
           <ul className="space-y-1">
             {log.data.slice(0, 5).map((l, k) => (
@@ -67,7 +71,7 @@ function TemplateDetail({ t, owner }: { t: AdminTemplate; owner: boolean }) {
               </li>
             ))}
           </ul>
-        ) : <p className="text-stone-500">Chưa từng được giảm giá động.</p>}
+        ) : <p className="text-muted">Chưa từng được giảm giá động.</p>}
       </div>
     </div>
   );
@@ -93,30 +97,30 @@ export function PricingPage() {
   const rows = (urgency.data ?? []).filter((u) => u.expiring_qty > 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageTitle action={owner && <Button variant="secondary" loading={recompute.isPending} onClick={() => recompute.mutate()}>Tính lại giảm giá</Button>}>
-        Mẫu & giá
+        Giá & giảm giá
       </PageTitle>
-      {recompute.data && <p className="text-sm text-emerald-700">✓ Đã tính lại — {recompute.data.templates_changed} mẫu đổi mức giảm.</p>}
+      {recompute.data && <Notice>Đã tính lại: {recompute.data.templates_changed} mẫu đổi mức giảm.</Notice>}
 
-      <Card title="🔥 Cần bán gấp">
-        <p className="mb-2 text-xs text-stone-500">
+      <Card title="Hoa cần bán gấp">
+        <p className="mb-2 text-xs text-muted">
           Hoa hết hạn trong 2 ngày tới so với số dự kiến bán (theo dự báo). Chỉ giảm giá khi thật sự dư.
           {urgency.data?.[0] && <> Cập nhật {dateTime(urgency.data[0].computed_at)}.</>}
         </p>
-        {rows.length === 0 ? <p className="text-sm text-stone-500">Không có lô nào sắp hết hạn.</p> : (
+        {rows.length === 0 ? <p className="text-sm text-muted">Không có lô nào sắp hết hạn.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
-              <thead className="text-left text-xs text-stone-500">
+              <thead className="text-left text-xs text-muted [&_th]:pr-3 [&_th]:font-normal">
                 <tr><th className="pb-2">Loại hoa</th><th>Sắp hết hạn</th><th>Dự kiến bán</th><th>Dư thừa</th><th>Độ tươi</th><th>Giảm</th></tr>
               </thead>
               <tbody>
                 {rows.map((u) => (
-                  <tr key={u.flower_type_id} className="border-t border-stone-100">
+                  <tr key={u.flower_type_id} className="border-t border-line">
                     <td className="py-2 font-medium">{u.name}</td>
                     <td className="tabular-nums">{u.expiring_qty}</td>
                     <td className="tabular-nums">{u.expected_demand}</td>
-                    <td className={`tabular-nums ${u.surplus ? "font-bold text-brand-700" : "text-stone-400"}`}>{u.surplus || "—"}</td>
+                    <td className={`tabular-nums ${u.surplus ? "font-medium text-brand-700" : "text-stone-500"}`}>{u.surplus || "—"}</td>
                     <td><FreshnessBar value={u.avg_freshness} /></td>
                     <td className="tabular-nums">{u.discount_pct ? `${u.discount_pct}%` : "—"}</td>
                   </tr>
@@ -128,17 +132,17 @@ export function PricingPage() {
       </Card>
 
       <Card title="Mẫu bó hoa">
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-line">
           {templates.data.map((t) => (
             <li key={t.id} className="py-2">
               <button className="flex min-h-11 w-full items-center justify-between gap-2 text-left" onClick={() => setOpen(open === t.id ? null : t.id)} aria-expanded={open === t.id}>
                 <span className="font-medium">
                   {t.name}
-                  {!t.is_active && <span className="ml-2 text-xs text-stone-400">(ngừng bán)</span>}
-                  {t.discount_locked && <span className="ml-2 text-xs text-stone-400">🔒</span>}
+                  {!t.is_active && <span className="ml-2 text-xs text-stone-500">(ngừng bán)</span>}
+                  {t.discount_locked && <span className="ml-2 rounded-md bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">khóa giảm giá</span>}
                 </span>
                 <span className="flex items-center gap-2 tabular-nums">
-                  {t.current_discount_pct > 0 && <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">−{t.current_discount_pct}%</span>}
+                  {t.current_discount_pct > 0 && <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-800">−{t.current_discount_pct}%</span>}
                   {money(t.price)}
                 </span>
               </button>

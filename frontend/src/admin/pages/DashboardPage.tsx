@@ -4,7 +4,7 @@ import { ErrorBox, Loading } from "../../components/ui";
 import { friendlyError } from "../../lib/errors";
 import { STATUS, money, vnDate } from "../../lib/format";
 import { admin, useSession } from "../api";
-import { Card, Stat } from "../ui";
+import { Card, Notice, PageTitle, Stat } from "../ui";
 
 const ACTIVE = new Set(["paid", "preparing", "delivering"]);
 
@@ -31,28 +31,30 @@ export function DashboardPage() {
   const hot = (urgency.data ?? []).filter((u) => u.discount_pct > 0);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-extrabold">Chào {session.fullName} 👋</h1>
+    <div className="space-y-6">
+      <PageTitle sub={`Hôm nay, ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "Asia/Ho_Chi_Minh" })}`}>
+        Chào {session.fullName}
+      </PageTitle>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Đơn giao hôm nay" value={list.length} />
-        <Stat label="Cần xử lý" value={todo.length} hint="đã trả tiền · đang bó · đang giao" />
+        <Stat tone="brand" label="Cần xử lý" value={todo.length} hint="đã trả tiền · đang bó · đang giao" />
         <Stat label="Doanh thu hôm nay" value={money(revenue)} />
         <Stat label="Hoa cần bán gấp" value={hot.length} hint={hot.length ? "đang tự giảm giá" : "không có"} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Việc hôm nay theo khung giờ" action={<Link to="/admin/don-hang" className="text-sm font-semibold text-brand-700">Tất cả →</Link>}>
-          {todo.length === 0 && <p className="text-sm text-stone-500">Không còn đơn nào cần xử lý hôm nay 🎉</p>}
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <Card title="Việc hôm nay theo khung giờ" action={<Link to="/admin/don-hang" className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline-offset-4 hover:underline">Tất cả →</Link>}>
+          {todo.length === 0 && <p className="text-sm text-muted">Không còn đơn nào cần xử lý hôm nay.</p>}
           <div className="space-y-3">
             {[...bySlot.entries()].sort().map(([slot, items]) => (
               <div key={slot}>
-                <p className="mb-1 text-sm font-semibold text-stone-600">Khung {slot}</p>
+                <p className="mb-1 px-3 text-[13px] tabular-nums text-muted">Khung {slot}</p>
                 <ul className="space-y-1">
                   {items.map((o) => (
                     <li key={o.id}>
-                      <Link to={`/admin/don-hang/${o.id}`} className="flex min-h-11 items-center justify-between rounded-xl px-3 hover:bg-stone-50">
-                        <span><span className="font-mono text-sm font-semibold">{o.code}</span> · {o.customer_name} · {o.item_count} bó</span>
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>
+                      <Link to={`/admin/don-hang/${o.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-md px-3 transition hover:bg-paper/60">
+                        <span><span className="tabular-nums text-sm font-medium">{o.code}</span> · {o.customer_name} · {o.item_count} bó</span>
+                        <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>
                       </Link>
                     </li>
                   ))}
@@ -63,8 +65,8 @@ export function DashboardPage() {
         </Card>
 
         <div className="space-y-4">
-          <Card title="🔥 Cần bán gấp" action={<Link to="/admin/gia" className="text-sm font-semibold text-brand-700">Chi tiết →</Link>}>
-            {hot.length === 0 ? <p className="text-sm text-stone-500">Không loại hoa nào dư thừa sắp hết hạn.</p> : (
+          <Card title="Hoa cần bán gấp" action={<Link to="/admin/gia" className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline-offset-4 hover:underline">Chi tiết →</Link>}>
+            {hot.length === 0 ? <p className="text-sm text-muted">Không loại hoa nào dư thừa sắp hết hạn.</p> : (
               <ul className="space-y-1 text-sm">
                 {hot.map((u) => (
                   <li key={u.flower_type_id} className="flex justify-between">
@@ -75,19 +77,19 @@ export function DashboardPage() {
               </ul>
             )}
           </Card>
-          <Card title="Lô cần xem xét" action={<Link to="/admin/kho" className="text-sm font-semibold text-brand-700">Kho →</Link>}>
+          <Card title="Lô cần xem xét" action={<Link to="/admin/kho" className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline-offset-4 hover:underline">Kho →</Link>}>
             {review.data?.length ? (
               <ul className="space-y-1 text-sm">
                 {review.data.map((b) => (
                   <li key={b.id} className="flex justify-between"><span>Lô #{b.id} · {b.flower_type.name}</span><span className="tabular-nums">{b.quantity_available} cành quá hạn</span></li>
                 ))}
               </ul>
-            ) : <p className="text-sm text-stone-500">Không có lô quá hạn chờ xử lý.</p>}
+            ) : <p className="text-sm text-muted">Không có lô quá hạn chờ xử lý.</p>}
           </Card>
           {audit.data && (
-            <p className={`rounded-xl px-3 py-2 text-sm ${audit.data.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>
-              {audit.data.ok ? "✓" : "⚠"} Sổ kho {audit.data.ok ? "khớp" : "LỆCH"} trên {audit.data.batches_checked.toLocaleString("vi-VN")} lô
-            </p>
+            <Notice tone={audit.data.ok ? "ok" : "bad"}>
+              Sổ kho {audit.data.ok ? "khớp" : "đang lệch"} trên {audit.data.batches_checked.toLocaleString("vi-VN")} lô
+            </Notice>
           )}
         </div>
       </div>

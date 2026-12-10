@@ -161,7 +161,8 @@ async def compute_urgency(
         min_days = min((i.days_left for _, i in infos), default=None)
         avg_fresh = sum(i.freshness * b.quantity_available for b, i in infos) / qty if qty else None
         expected = demand.get(f.id, 0.0)
-        surplus = max(0, qty - math.ceil(expected))
+        # Làm tròn trước khi ceil: cộng phần chồng giờ từng ngày có sai số float (48.00000000000001)
+        surplus = max(0, qty - math.ceil(round(expected, 6)))
         pct = (
             settings.flower_discount(min_days)
             if surplus >= settings.min_surplus_stems and min_days is not None

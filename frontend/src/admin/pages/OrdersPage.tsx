@@ -18,6 +18,10 @@ const FILTERS: { value: string; label: string }[] = [
   { value: "completed", label: "Đã giao" },
 ];
 
+/** Nhãn tiếng Việt cho người đổi trạng thái và trạng thái giao dịch (giá trị gốc từ API). */
+const ACTOR: Record<string, string> = { customer: "khách", payment: "cổng thanh toán", staff: "nhân viên", system: "hệ thống" };
+const PAY_STATUS: Record<string, string> = { pending: "Đang chờ", succeeded: "Thành công", failed: "Thất bại", cancelled: "Đã hủy" };
+
 export function OrdersPage() {
   const [status, setStatus] = useState("");
   const [date, setDate] = useState(vnDate(0));
@@ -29,13 +33,13 @@ export function OrdersPage() {
 
   return (
     <div>
-      <PageTitle>Đơn hàng</PageTitle>
-      <div className="mb-3 flex flex-wrap gap-2">
+      <PageTitle sub="Tự làm mới mỗi 30 giây">Đơn hàng</PageTitle>
+      <div className="mb-4 flex flex-wrap gap-2">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} w-auto`} aria-label="Ngày giao" />
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
           {FILTERS.map((f) => (
             <button key={f.value} onClick={() => setStatus(f.value)}
-              className={`min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold ring-1 ${status === f.value ? "bg-brand-600 text-white ring-brand-600" : "bg-white ring-stone-200"}`}>
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm transition active:scale-[.97] ${status === f.value ? "border-ink bg-ink text-cream" : "border-stone-300 bg-white text-stone-700 hover:border-stone-400"}`}>
               {f.label}
             </button>
           ))}
@@ -45,18 +49,18 @@ export function OrdersPage() {
       {orders.error && <ErrorBox message={friendlyError(orders.error)} />}
       {orders.data && (
         <Card>
-          {orders.data.items.length === 0 && <p className="text-sm text-stone-500">Không có đơn nào.</p>}
-          <ul className="divide-y divide-stone-100">
+          {orders.data.items.length === 0 && <p className="text-sm text-muted">Không có đơn nào cho ngày và trạng thái này.</p>}
+          <ul className="divide-y divide-line">
             {orders.data.items.map((o) => (
               <li key={o.id}>
-                <Link to={`/admin/don-hang/${o.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-2 hover:bg-stone-50">
+                <Link to={`/admin/don-hang/${o.id}`} className="-mx-2 flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-md px-2 py-2.5 transition hover:bg-paper/60">
                   <span>
-                    <span className="font-mono font-semibold">{o.code}</span>
-                    <span className="block text-sm text-stone-500">{timeRange(o.delivery_starts_at, o.delivery_ends_at)} · {o.customer_name} · {o.item_count} bó</span>
+                    <span className="tabular-nums font-medium">{o.code}</span>
+                    <span className="block text-sm text-muted">{timeRange(o.delivery_starts_at, o.delivery_ends_at)} · {o.customer_name} · {o.item_count} bó</span>
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="tabular-nums">{money(o.total)}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>
                   </span>
                 </Link>
               </li>
@@ -90,9 +94,9 @@ export function OrderDetailPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/admin/don-hang" className="text-sm font-semibold text-brand-700">← Đơn hàng</Link>
-      <PageTitle action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>}>
-        <span className="font-mono">{o.code}</span>
+      <Link to="/admin/don-hang" className="inline-flex min-h-11 items-center text-sm text-muted transition hover:text-ink">← Đơn hàng</Link>
+      <PageTitle action={<span className={`rounded-md px-3 py-1.5 text-sm font-medium ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>}>
+        <span className="tabular-nums">{o.code}</span>
       </PageTitle>
 
       {actions.length > 0 && (
@@ -112,7 +116,7 @@ export function OrderDetailPage() {
           <ul className="space-y-3">
             {o.items.map((i) => (
               <li key={i.template_id}>
-                <p className="font-semibold">{i.template_name} × {i.quantity}</p>
+                <p className="font-medium">{i.template_name} × {i.quantity}</p>
                 <ul className="mt-1 space-y-0.5 text-sm text-stone-600">
                   {i.allocations.map((a, k) => (
                     <li key={k} className="flex justify-between">
@@ -124,35 +128,41 @@ export function OrderDetailPage() {
               </li>
             ))}
           </ul>
-          {o.card_message && <p className="mt-3 rounded-lg bg-brand-50 p-2 text-sm italic">Thiệp: “{o.card_message}”</p>}
+          {o.card_message && <p className="mt-4 rounded-md border-l-2 border-brand-300 bg-brand-50 px-3 py-2 text-sm italic text-brand-900">Thiệp: “{o.card_message}”</p>}
           {o.note && <p className="mt-2 text-sm">Ghi chú: {o.note}</p>}
         </Card>
         <Card title="Giao hàng">
           <dl className="space-y-1 text-sm">
-            <div><dt className="inline text-stone-500">Thời gian: </dt><dd className="inline font-semibold">{timeRange(o.delivery_starts_at, o.delivery_ends_at)}</dd></div>
-            <div><dt className="inline text-stone-500">Địa chỉ: </dt><dd className="inline">{o.delivery_address}</dd></div>
-            <div><dt className="inline text-stone-500">Người đặt: </dt><dd className="inline">{o.customer_name} · <a className="text-brand-700" href={`tel:${o.customer_phone}`}>{o.customer_phone}</a></dd></div>
-            {o.recipient_name && <div><dt className="inline text-stone-500">Người nhận: </dt><dd className="inline">{o.recipient_name}{o.recipient_phone && <> · <a className="text-brand-700" href={`tel:${o.recipient_phone}`}>{o.recipient_phone}</a></>}</dd></div>}
-            <div><dt className="inline text-stone-500">Tổng: </dt><dd className="inline font-semibold">{money(o.total)}</dd> <span className="text-stone-500">(ship {money(o.delivery_fee)})</span></div>
+            <div><dt className="inline text-muted">Thời gian: </dt><dd className="inline font-medium">{timeRange(o.delivery_starts_at, o.delivery_ends_at)}</dd></div>
+            <div><dt className="inline text-muted">Địa chỉ: </dt><dd className="inline">{o.delivery_address}</dd></div>
+            <div><dt className="inline text-muted">Người đặt: </dt><dd className="inline">{o.customer_name} · <a className="text-brand-700" href={`tel:${o.customer_phone}`}>{o.customer_phone}</a></dd></div>
+            {o.recipient_name && <div><dt className="inline text-muted">Người nhận: </dt><dd className="inline">{o.recipient_name}{o.recipient_phone && <> · <a className="text-brand-700" href={`tel:${o.recipient_phone}`}>{o.recipient_phone}</a></>}</dd></div>}
+            <div><dt className="inline text-muted">Tổng: </dt><dd className="inline font-medium">{money(o.total)}</dd> <span className="text-muted">(ship {money(o.delivery_fee)})</span></div>
           </dl>
         </Card>
         <Card title="Lịch sử trạng thái">
           <ol className="space-y-1 text-sm">
             {o.events.map((e, k) => (
               <li key={k} className="flex justify-between gap-2">
-                <span>{STATUS[e.to_status].label} <span className="text-stone-400">· {e.actor}</span>{e.note && <span className="block text-xs text-stone-500">{e.note}</span>}</span>
-                <span className="shrink-0 text-stone-500">{dateTime(e.created_at)}</span>
+                <span>{STATUS[e.to_status].label} <span className="text-stone-500">· {ACTOR[e.actor] ?? e.actor}</span>{e.note && <span className="block text-xs text-muted">{e.note}</span>}</span>
+                <span className="shrink-0 text-muted">{dateTime(e.created_at)}</span>
               </li>
             ))}
           </ol>
         </Card>
         <Card title="Thanh toán">
-          {o.payments.length === 0 ? <p className="text-sm text-stone-500">Chưa có giao dịch.</p> : (
+          {o.payments.length === 0 ? <p className="text-sm text-muted">Chưa có giao dịch.</p> : (
             <ul className="space-y-1 text-sm">
               {o.payments.map((p) => (
-                <li key={p.txn_ref} className="flex justify-between gap-2">
-                  <span className="font-mono text-xs">{p.txn_ref}</span>
-                  <span>{p.status}{p.needs_refund && <b className="ml-1 text-red-600">· cần hoàn</b>}</span>
+                <li key={p.txn_ref} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block font-medium tabular-nums">{money(p.amount)}</span>
+                    <span className="block truncate text-xs tabular-nums text-muted">{p.txn_ref}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    {PAY_STATUS[p.status] ?? p.status}
+                    {p.needs_refund && <b className="ml-1 font-medium text-red-700">· cần hoàn</b>}
+                  </span>
                 </li>
               ))}
             </ul>

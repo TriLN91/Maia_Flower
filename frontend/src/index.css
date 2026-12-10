@@ -1,16 +1,18 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* Bộ nhận diện Maia: nền kem ấm, màu chủ đạo đỏ rượu vang (sang, không chói như hồng neon),
-   xanh lá xô thơm làm màu phụ — gợi cảm giác tiệm hoa thủ công hơn là sàn thương mại điện tử. */
+/* Bộ nhận diện Maia, chung với trang chủ tĩnh (index.html): nền kem, mực nâu tím, đỏ rượu vang
+   làm màu hành động, xanh xô thơm làm màu phụ; một họ chữ Work Sans (đủ dấu tiếng Việt), tiêu đề
+   nét mảnh 400 khít chữ, bo góc "soft" (8 / 12 / 20px), nút 8px. Không kính mờ, không gradient. */
 @theme {
-  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    sans-serif;
-  --font-display: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Work Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream: #fbf7f1;
-  --color-paper: #f4ece1;
-  --color-ink: #2b2326;
+  --color-cream: #fbf7f1; /* nền trang */
+  --color-paper: #f4ece1; /* mặt phẳng phụ: khung ảnh, dải nhấn */
+  --color-ink: #2b2326; /* chữ chính, nền tối */
+  --color-muted: #6d6566; /* chữ phụ (tương phản 5.3:1 trên nền kem) */
+  --color-line: #e6ddd2; /* đường kẻ, viền khung */
 
   --color-brand-50: #fbf3f4;
   --color-brand-100: #f6e4e7;
@@ -30,7 +32,29 @@
   --color-sage-700: #4e6446;
   --color-sage-800: #3c4d36;
 
-  --animate-fade-up: fade-up 0.5s ease-out both;
+  /* Thang xám ấm ngả theo màu mực, thay cho "stone" mặc định để mọi chữ phụ, viền, nền xám đều
+     cùng tông với kem và đỏ rượu vang */
+  --color-stone-50: #f8f4ef;
+  --color-stone-100: #efe8e0;
+  --color-stone-200: #e6ddd2;
+  --color-stone-300: #d3c8bd;
+  --color-stone-400: #a59c98;
+  --color-stone-500: #6d6566;
+  --color-stone-600: #5a5254;
+  --color-stone-700: #463e41;
+  --color-stone-800: #352d30;
+  --color-stone-900: #2b2326;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-fade-up: fade-up 0.5s var(--ease-out) both;
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -43,23 +67,94 @@
   }
 }
 
+/* Tiêu đề: nét 400, khít chữ như trang chủ */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Nhãn nhỏ phía trên tiêu đề */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-sage-700);
+}
+
+/* Khung nội dung: nền trắng, viền mảnh, bo 20px. Dùng cho bảng tóm tắt, bước đặt hàng, thẻ quản trị */
+@utility panel {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-3xl);
+}
+
+/* Ô nhập liệu chung */
+@utility field {
+  min-height: 3rem;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-stone-300);
+  background: #fff;
+  padding-inline: 0.875rem;
+  color: var(--color-ink);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  &::placeholder {
+    color: var(--color-stone-400);
+  }
+  &:hover {
+    border-color: var(--color-stone-400);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px var(--color-brand-100);
+  }
+  &[aria-invalid="true"] {
+    border-color: #b42318;
+  }
+}
+
+/* Dấu thương hiệu: vòng tròn rỗng, giống trang chủ (kit: mark "ring") */
+@utility mark-ring {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Viền focus rõ ràng cho người dùng bàn phím (không hiện khi bấm chuột) */
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
-select:focus-visible {
+select:focus-visible,
+[role="radio"]:focus-visible {
   outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
 }
 
 body {
   background: var(--color-cream);
   color: var(--color-ink);
+  font-feature-settings: "tnum" 0;
+}
+
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-brand-900);
 }
 
 /* Chừa chỗ cho thanh hành động cố định ở đáy + vùng an toàn của iPhone */

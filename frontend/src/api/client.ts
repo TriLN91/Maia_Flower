@@ -25,7 +25,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(apiUrl(path), {
     ...init,
     // Chỉ gửi Content-Type khi có body: GET không kèm header "lạ" -> là "simple request",
@@ -45,7 +45,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   throw new ApiError(res.status, code, detail, body.extra ?? {});
 }
 
-const post = <T>(path: string, body: unknown, headers?: Record<string, string>) =>
+export const post = <T>(path: string, body: unknown, headers?: Record<string, string>) =>
   request<T>(path, { method: "POST", body: JSON.stringify(body), headers });
 
 export const api = {

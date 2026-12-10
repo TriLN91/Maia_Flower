@@ -5,8 +5,9 @@ import { friendlyError } from "../../lib/errors";
 import { money } from "../../lib/format";
 import { admin, useSession, type FlowerForecast } from "../api";
 import { Card, PageTitle, inputCls } from "../ui";
+import { HolidaysCard } from "./HolidaysCard";
 
-const BAR = "#e11d48"; // một chuỗi -> một màu thương hiệu; tiêu đề gọi tên chuỗi, không cần chú giải
+const BAR = "#7a2b3e"; // một chuỗi -> một màu thương hiệu (đỏ rượu vang); tiêu đề gọi tên chuỗi, không cần chú giải
 
 /** Biểu đồ cột 14 ngày: cột mảnh bo 4px ở đầu, khe 2px, lưới nhạt, rê/chạm để xem giá trị,
  * ngày lễ ghi chú bằng nhãn (không dùng màu thứ hai). */
@@ -27,8 +28,8 @@ function ForecastChart({ f }: { f: FlowerForecast }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Dự báo số cành ${f.name} 14 ngày tới`}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W - 8} y1={y(t)} y2={y(t)} stroke="#e7e5e4" strokeWidth={1} />
-            <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="#78716c">{t}</text>
+            <line x1={padL} x2={W - 8} y1={y(t)} y2={y(t)} stroke="#e6ddd2" strokeWidth={1} />
+            <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="#6d6566">{t}</text>
           </g>
         ))}
         {f.days.map((day, i) => {
@@ -46,9 +47,9 @@ function ForecastChart({ f }: { f: FlowerForecast }) {
                 fill={BAR}
                 opacity={hover == null || hover === i ? 1 : 0.45}
               />
-              {day.holiday && <text x={x + barW / 2} y={top - 6} textAnchor="middle" fontSize={10} fill="#44403c">★</text>}
-              <text x={x + barW / 2} y={H - 18} textAnchor="middle" fontSize={10} fill="#78716c">{date.getDate()}</text>
-              <text x={x + barW / 2} y={H - 6} textAnchor="middle" fontSize={9} fill="#a8a29e">
+              {day.holiday && <text x={x + barW / 2} y={top - 6} textAnchor="middle" fontSize={10} fill="#463e41">★</text>}
+              <text x={x + barW / 2} y={H - 18} textAnchor="middle" fontSize={10} fill="#6d6566">{date.getDate()}</text>
+              <text x={x + barW / 2} y={H - 6} textAnchor="middle" fontSize={9} fill="#a59c98">
                 {date.toLocaleDateString("vi-VN", { weekday: "narrow", timeZone: "Asia/Ho_Chi_Minh" })}
               </text>
             </g>
@@ -56,13 +57,13 @@ function ForecastChart({ f }: { f: FlowerForecast }) {
         })}
       </svg>
       {d && (
-        <div className="pointer-events-none absolute right-2 top-0 rounded-lg bg-stone-900 px-3 py-2 text-xs text-white shadow">
-          <p className="font-semibold">{new Date(`${d.target_date}T12:00:00+07:00`).toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit" })}</p>
+        <div className="pointer-events-none absolute right-2 top-0 rounded-md bg-ink px-3 py-2 text-xs text-cream shadow-lg">
+          <p className="font-medium">{new Date(`${d.target_date}T12:00:00+07:00`).toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit" })}</p>
           <p>Dự báo: <b>{d.predicted_qty.toFixed(1)}</b> cành</p>
           <p className="opacity-80">Nền {d.base_qty.toFixed(1)} × hệ số {d.multiplier}{d.holiday ? ` (${d.holiday})` : ""}</p>
         </div>
       )}
-      <p className="mt-1 text-xs text-stone-500">★ = ngày lễ (áp hệ số). Rê hoặc chạm vào cột để xem cách tính.</p>
+      <p className="mt-1 text-xs text-muted">★ = ngày lễ (áp hệ số). Rê hoặc chạm vào cột để xem cách tính.</p>
     </div>
   );
 }
@@ -86,13 +87,13 @@ export function ForecastPage() {
   const restockTotal = (restock.data ?? []).reduce((n, r) => n + r.est_cost, 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageTitle action={owner && <Button variant="secondary" loading={recompute.isPending} onClick={() => recompute.mutate()}>Tính lại dự báo</Button>}>
         Dự báo nhu cầu
       </PageTitle>
 
       {forecast.data.length === 0 ? (
-        <Card><p className="text-sm text-stone-500">Chưa có dự báo. Bấm “Tính lại dự báo” (job đêm cũng tự chạy lúc 00:15).</p></Card>
+        <Card><p className="text-sm text-muted">Chưa có dự báo. Bấm “Tính lại dự báo” (job đêm cũng tự chạy lúc 00:15).</p></Card>
       ) : (
         <Card
           title={f ? `${f.name}: dự báo 14 ngày (tổng ${Math.round(f.total)} cành)` : "Dự báo"}
@@ -101,7 +102,7 @@ export function ForecastPage() {
               <select value={flowerId ?? ""} onChange={(e) => setFlowerId(+e.target.value)} className={`${inputCls} w-auto`} aria-label="Loại hoa">
                 {forecast.data.map((x) => <option key={x.flower_type_id} value={x.flower_type_id}>{x.name}</option>)}
               </select>
-              <button onClick={() => setAsTable((v) => !v)} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+              <button onClick={() => setAsTable((v) => !v)} className="min-h-11 rounded-md border border-stone-300 bg-white px-3 text-sm text-ink transition hover:border-stone-400">
                 {asTable ? "Biểu đồ" : "Bảng"}
               </button>
             </div>
@@ -110,14 +111,14 @@ export function ForecastPage() {
           {f && !asTable && <ForecastChart f={f} />}
           {f && asTable && (
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-stone-500"><tr><th className="pb-1">Ngày</th><th>Nền</th><th>Hệ số</th><th>Dự báo</th></tr></thead>
+              <thead className="text-left text-xs text-muted [&_th]:pr-3 [&_th]:font-normal"><tr><th className="pb-1">Ngày</th><th>Nền</th><th>Hệ số</th><th>Dự báo</th></tr></thead>
               <tbody>
                 {f.days.map((d) => (
-                  <tr key={d.target_date} className="border-t border-stone-100">
-                    <td className="py-1">{d.target_date}{d.holiday && <span className="ml-1 text-xs text-stone-500">({d.holiday})</span>}</td>
+                  <tr key={d.target_date} className="border-t border-line">
+                    <td className="py-1">{d.target_date}{d.holiday && <span className="ml-1 text-xs text-muted">({d.holiday})</span>}</td>
                     <td className="tabular-nums">{d.base_qty.toFixed(1)}</td>
                     <td className="tabular-nums">×{d.multiplier}</td>
-                    <td className="font-semibold tabular-nums">{d.predicted_qty.toFixed(1)}</td>
+                    <td className="font-medium tabular-nums">{d.predicted_qty.toFixed(1)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -131,23 +132,23 @@ export function ForecastPage() {
         {restock.data && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
-              <thead className="text-left text-xs text-stone-500">
+              <thead className="text-left text-xs text-muted [&_th]:pr-3 [&_th]:font-normal">
                 <tr><th className="pb-2">Loại hoa</th><th>Phủ</th><th>Dự báo</th><th>Còn dùng được</th><th>Nên nhập</th><th>Ước tính</th></tr>
               </thead>
               <tbody>
                 {restock.data.map((r) => (
-                  <tr key={r.flower_type_id} className="border-t border-stone-100">
-                    <td className="py-2 font-medium">{r.name}{r.holidays.length > 0 && <span className="ml-1 text-xs text-stone-500">★ {r.holidays.join(", ")}</span>}</td>
-                    <td className="tabular-nums text-stone-500">{r.cover_days} ngày</td>
+                  <tr key={r.flower_type_id} className="border-t border-line">
+                    <td className="py-2 font-medium">{r.name}{r.holidays.length > 0 && <span className="ml-1 text-xs text-muted">★ {r.holidays.join(", ")}</span>}</td>
+                    <td className="tabular-nums text-muted">{r.cover_days} ngày</td>
                     <td className="tabular-nums">{Math.round(r.forecast_total)}</td>
                     <td className="tabular-nums">{r.usable_stock}</td>
-                    <td className={`tabular-nums ${r.suggested_qty ? "font-bold" : "text-stone-400"}`}>{r.suggested_qty || "—"}</td>
+                    <td className={`tabular-nums ${r.suggested_qty ? "font-medium" : "text-stone-500"}`}>{r.suggested_qty || "—"}</td>
                     <td className="tabular-nums text-stone-600">{r.est_cost ? money(r.est_cost) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-xs text-stone-500">= dự báo × 1,15 (an toàn) − tồn còn hạn trong khoảng phủ, làm tròn theo bó 10 cành.</p>
+            <p className="mt-2 text-xs text-muted">= dự báo × 1,15 (an toàn) − tồn còn hạn trong khoảng phủ, làm tròn theo bó 10 cành.</p>
           </div>
         )}
       </Card>
@@ -160,10 +161,10 @@ export function ForecastPage() {
               { label: "TB 14 ngày", s: backtest.data.moving_avg_14 },
               { label: "Cùng thứ tuần trước", s: backtest.data.naive_last_week },
             ].map((x) => (
-              <div key={x.label} className={`rounded-xl p-3 ${x.strong ? "bg-brand-50" : "bg-stone-50"}`}>
-                <p className="text-xs text-stone-500">{x.label}</p>
-                <p className="text-xl font-extrabold tabular-nums">{x.s.wape?.toFixed(1)}%</p>
-                <p className="text-xs text-stone-500">WAPE</p>
+              <div key={x.label} className={`rounded-xl p-4 ${x.strong ? "bg-brand-700 text-white [&_p]:!text-current" : "bg-paper/70"}`}>
+                <p className="text-xs text-muted">{x.label}</p>
+                <p className="text-xl font-medium tabular-nums">{x.s.wape?.toFixed(1)}%</p>
+                <p className="text-xs text-muted">WAPE</p>
               </div>
             ))}
           </div>
@@ -172,6 +173,7 @@ export function ForecastPage() {
           )}
         </Card>
       )}
+      <HolidaysCard owner={owner} />
     </div>
   );
 }

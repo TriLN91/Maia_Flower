@@ -42,12 +42,13 @@ export function useSession() {
   );
 }
 
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (current && current.expiresAt <= Date.now()) logout();
   const res = await fetch(apiUrl(path), {
     ...init,
     headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      // FormData (tải ảnh): để trình duyệt tự đặt multipart boundary
+      ...(init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
       ...(current ? { Authorization: `Bearer ${current.token}` } : {}),
       ...init.headers,
     },
@@ -67,7 +68,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     body.extra ?? {},
   );
 }
-const send = <T>(method: string, path: string, body?: unknown) =>
+export const send = <T>(method: string, path: string, body?: unknown) =>
   call<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export async function login(email: string, password: string) {
@@ -99,13 +100,27 @@ export interface FlowerType {
   color: string;
   reference_cost: number;
   vase_life_days: number;
+  image_url: string | null;
   is_active: boolean;
+}
+export interface FlowerTypeInput {
+  name: string;
+  color: string;
+  reference_cost: number;
+  vase_life_days: number;
+  image_url: string | null;
 }
 export interface Supplier {
   id: number;
   name: string;
   phone: string | null;
+  note: string | null;
   is_active: boolean;
+}
+export interface SupplierInput {
+  name: string;
+  phone: string | null;
+  note: string | null;
 }
 export interface Batch {
   id: number;
@@ -117,6 +132,8 @@ export interface Batch {
   received_at: string;
   expected_expiry_at: string;
   status: "active" | "needs_review" | "depleted" | "discarded";
+  freshness_override: number | null;
+  note: string | null;
   freshness: number;
   days_left: number;
   is_sellable: boolean;
@@ -170,11 +187,97 @@ export interface AdminTemplate {
   id: number;
   name: string;
   slug: string;
+  description: string;
+  image_url: string | null;
   price: number;
   is_active: boolean;
   discount_locked: boolean;
   current_discount_pct: number;
-  items: { flower_type: { id: number; name: string }; quantity: number }[];
+  items: { flower_type: { id: number; name: string; color: string }; quantity: number }[];
+  created_at: string;
+  updated_at: string;
+}
+export interface RecipeItem {
+  flower_type_id: number;
+  quantity: number;
+}
+export interface TemplateInput {
+  name: string;
+  slug?: string | null;
+  description: string;
+  image_url: string | null;
+  price: number;
+  discount_locked: boolean;
+}
+export interface PriceChange {
+  old_price: number;
+  new_price: number;
+  changed_by_id: number | null;
+  changed_at: string;
+}
+export interface Movement {
+  id: number;
+  type: "import" | "reserve" | "release" | "waste" | "adjust" | string;
+  quantity: number;
+  reason: string | null;
+  order_id: number | null;
+  created_by_id: number | null;
+  created_at: string;
+}
+export interface DeliverySlot {
+  id: number;
+  start_time: string;
+  end_time: string;
+  default_capacity: number;
+  is_active: boolean;
+}
+export interface DeliverySettings {
+  shop_address: string;
+  shop_lat: number;
+  shop_lng: number;
+  base_km: number;
+  base_fee: number;
+  tiers: { to_km: number; per_km: number }[];
+  max_km: number;
+  holiday_surcharge_pct: number;
+  holidays: string[];
+  free_ship_min_subtotal: number | null;
+  free_ship_max_km: number;
+}
+export interface Holiday {
+  id: number;
+  name: string;
+  multiplier: number;
+  month_day: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  flower_type_id: number | null;
+}
+export type HolidayInput = Omit<Holiday, "id">;
+export interface MediaUsage {
+  kind: "template" | "flower_type" | "event_service" | "event_package";
+  id: number;
+  name: string;
+}
+export interface MediaAsset {
+  id: number;
+  url: string;
+  content_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  original_name: string | null;
+  alt: string;
+  created_at: string;
+  used_by: MediaUsage[];
+}
+export interface StaffMember {
+  id: number;
+  email: string;
+  full_name: string;
+  role: "staff" | "owner";
+  is_active: boolean;
+  created_at: string;
 }
 export interface TemplateCost {
   price: number;
@@ -266,7 +369,13 @@ export const admin = {
     send<AdminOrder>("POST", `/admin/orders/${id}/transition`, { to_status, note }),
 
   flowerTypes: () => call<FlowerType[]>("/admin/flower-types"),
+  createFlowerType: (b: FlowerTypeInput) => send<FlowerType>("POST", "/admin/flower-types", b),
+  updateFlowerType: (id: number, b: Partial<FlowerTypeInput & { is_active: boolean }>) =>
+    send<FlowerType>("PATCH", `/admin/flower-types/${id}`, b),
   suppliers: () => call<Supplier[]>("/admin/suppliers"),
+  createSupplier: (b: SupplierInput) => send<Supplier>("POST", "/admin/suppliers", b),
+  updateSupplier: (id: number, b: Partial<SupplierInput & { is_active: boolean }>) =>
+    send<Supplier>("PATCH", `/admin/suppliers/${id}`, b),
   inventory: () => call<FlowerStock[]>("/admin/inventory"),
   batches: (p: { flower_type_id?: number; status?: string }) => call<Batch[]>(`/admin/batches?${q(p)}`),
   importBatch: (b: { flower_type_id: number; supplier_id: number; quantity: number; cost_per_stem: number }) =>
@@ -274,10 +383,21 @@ export const admin = {
   waste: (id: number, quantity: number, reason: string) =>
     send<Batch>("POST", `/admin/batches/${id}/waste`, { quantity, reason }),
   discard: (id: number, reason: string) => send<Batch>("POST", `/admin/batches/${id}/discard`, { reason }),
+  adjust: (id: number, counted_quantity: number, reason: string) =>
+    send<Batch>("POST", `/admin/batches/${id}/adjust`, { counted_quantity, reason }),
+  updateBatch: (
+    id: number,
+    b: Partial<{ freshness_override: number | null; expected_expiry_at: string; cost_per_stem: number; note: string | null }>,
+  ) => send<Batch>("PATCH", `/admin/batches/${id}`, b),
+  movements: (id: number) => call<Movement[]>(`/admin/batches/${id}/movements`),
 
   templates: () => call<AdminTemplate[]>("/admin/templates"),
-  updateTemplate: (id: number, body: Partial<{ price: number; is_active: boolean; discount_locked: boolean }>) =>
+  template: (id: number) => call<AdminTemplate>(`/admin/templates/${id}`),
+  createTemplate: (b: TemplateInput & { items: RecipeItem[] }) => send<AdminTemplate>("POST", "/admin/templates", b),
+  updateTemplate: (id: number, body: Partial<TemplateInput & { is_active: boolean }>) =>
     send<AdminTemplate>("PATCH", `/admin/templates/${id}`, body),
+  replaceRecipe: (id: number, items: RecipeItem[]) => send<AdminTemplate>("PUT", `/admin/templates/${id}/items`, { items }),
+  priceHistory: (id: number) => call<PriceChange[]>(`/admin/templates/${id}/price-history`),
   templateCost: (id: number) => call<TemplateCost>(`/admin/templates/${id}/cost`),
   discountLog: (id: number) => call<DiscountLog[]>(`/admin/templates/${id}/discount-log`),
   urgency: () => call<Urgency[]>("/admin/urgency"),
@@ -289,6 +409,36 @@ export const admin = {
   recomputeForecast: () => send<{ rows: number }>("POST", "/admin/forecast/recompute"),
   restock: () => call<Restock[]>("/admin/restock-suggestions"),
   backtest: () => call<Backtest>("/admin/forecast/backtest"),
+  holidays: () => call<Holiday[]>("/admin/holiday-factors"),
+  createHoliday: (b: HolidayInput) => send<Holiday>("POST", "/admin/holiday-factors", b),
+  updateHoliday: (id: number, b: HolidayInput) => send<Holiday>("PUT", `/admin/holiday-factors/${id}`, b),
+  deleteHoliday: (id: number) => send<void>("DELETE", `/admin/holiday-factors/${id}`),
+
+  slots: () => call<DeliverySlot[]>("/admin/delivery-slots"),
+  createSlot: (b: { start_time: string; end_time: string; default_capacity: number }) =>
+    send<DeliverySlot>("POST", "/admin/delivery-slots", b),
+  updateSlot: (id: number, b: Partial<{ default_capacity: number; is_active: boolean }>) =>
+    send<DeliverySlot>("PATCH", `/admin/delivery-slots/${id}`, b),
+  deliverySettings: () => call<DeliverySettings>("/admin/settings/delivery"),
+  saveDeliverySettings: (b: DeliverySettings) => send<DeliverySettings>("PUT", "/admin/settings/delivery", b),
+
+  media: (offset = 0, limit = 120) => call<{ items: MediaAsset[]; total: number; limit: number; offset: number }>(`/admin/media?limit=${limit}&offset=${offset}`),
+  uploadMedia: (file: Blob, name: string, meta: { alt?: string; width?: number; height?: number } = {}) => {
+    const fd = new FormData();
+    fd.append("file", file, name);
+    if (meta.alt) fd.append("alt", meta.alt);
+    if (meta.width) fd.append("width", String(meta.width));
+    if (meta.height) fd.append("height", String(meta.height));
+    return call<MediaAsset>("/admin/media", { method: "POST", body: fd });
+  },
+  updateMedia: (id: number, alt: string) => send<MediaAsset>("PATCH", `/admin/media/${id}`, { alt }),
+  deleteMedia: (id: number) => send<void>("DELETE", `/admin/media/${id}`),
+
+  staff: () => call<StaffMember[]>("/staff"),
+  createStaff: (b: { email: string; full_name: string; password: string; role: "staff" | "owner" }) =>
+    send<StaffMember>("POST", "/staff", b),
+  updateStaff: (id: number, b: Partial<{ full_name: string; role: "staff" | "owner"; is_active: boolean; password: string }>) =>
+    send<StaffMember>("PATCH", `/staff/${id}`, b),
 
   slotDays: (date: string) => call<SlotDay[]>(`/admin/delivery-slot-days?date=${date}`),
   overrideSlotDay: (slotId: number, date: string, body: { capacity?: number; is_closed?: boolean }) =>
